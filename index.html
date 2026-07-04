@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!-- ============================================================= -->
+<!--  VISIONCRAFT AI — Cinematic Post-Production Studio            -->
+<!--  Deep-space documentary look: midnight navy + comet gold      -->
+<!--  + ion-tail blue. Cinzel / Spectral / Barlow Condensed.       -->
+<!--  Pure HTML + CSS + JS — deploy to any free static host.       -->
+<!--                                                               -->
+<!--  Languages: EN (default) / FR / DE / PL — switcher in navbar. -->
+<!--  Find media placeholders by searching:  INSERT VIDEO          -->
+<!--  and  REPLACE IMAGE                                           -->
+<!-- ============================================================= -->
+
+<title>VisionCraft AI — Cinematic Post-Production Studio</title>
+<meta name="description" content="VisionCraft AI — cinematic colour grading, audio restoration and AI-accelerated editing in DaVinci Resolve Studio. EN · FR · DE · PL." />
+<meta property="og:title" content="VisionCraft AI — Cinematic Post-Production Studio" />
+<meta property="og:description" content="Colour grading, audio restoration and AI-accelerated editing — crafted frame by frame in DaVinci Resolve Studio." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/VisionCraftAI_Stacked_gold.png" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png" />
+
+<!-- Fonts: Cinzel (display), Spectral (body), Barlow Condensed (labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;1,500&family=Cinzel:wght@400;500;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+/* ============================================================= */
+/*  DESIGN TOKENS — deep-space documentary palette                */
+/* ============================================================= */
+:root{
+  --space-0:  #04050b;
+  --space-1:  #070912;
+  --space-2:  #0b0e1c;
+  --surface:  #10142a;
+  --surface-2:#161b38;
+  --line:     #222a4b;
+
+  --ink:      #f1ebdc;
+  --muted:    #98a1c0;
+  --faint:    #5c648a;
+
+  --gold:     #e3b04a;
+  --gold-soft:#f3cd82;
+  --gold-deep:#b3822c;
+  --ice:      #8fc8ea;
+  --ice-soft: #c3e3f6;
+
+  --gold-grad: linear-gradient(135deg, #f6d693 0%, #e3b04a 45%, #b3822c 100%);
+
+  --radius: 14px;
+  --maxw: 1220px;
+  --ease: cubic-bezier(.2,.6,.25,1);
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+body{
+  background:var(--space-1);
+  color:var(--ink);
+  font-family:'Spectral', Georgia, serif;
+  font-weight:300;
+  font-size:1.04rem;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+#stars{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+/* Film grain + vignette */
+body::after{
+  content:""; position:fixed; inset:0; z-index:9998; pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.55) 100%);
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:9999; pointer-events:none; opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 8s steps(8) infinite;
+}
+@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+@media (prefers-reduced-motion: reduce){ body::before{ animation:none; } }
+
+a{ color:inherit; text-decoration:none; }
+img{ max-width:100%; display:block; }
+::selection{ background:var(--gold); color:#0a0a12; }
+
+::-webkit-scrollbar{ width:11px; }
+::-webkit-scrollbar-track{ background:var(--space-0); }
+::-webkit-scrollbar-thumb{ background:#1c2342; border-radius:20px; border:3px solid var(--space-0); }
+::-webkit-scrollbar-thumb:hover{ background:#2a3358; }
+
+/* ---------- layout helpers ---------- */
+.wrap{ width:100%; max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:2; }
+section{ position:relative; padding:clamp(82px,11vw,150px) 0; z-index:2; }
+.band{ background:var(--space-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+
+.eyebrow{
+  font-family:'Barlow Condensed', sans-serif; font-weight:600; font-size:.95rem;
+  letter-spacing:.34em; text-transform:uppercase; color:var(--gold);
+  display:inline-flex; align-items:center; gap:13px;
+}
+.eyebrow::before{ content:"\f005"; font-family:"Font Awesome 6 Free"; font-weight:900; font-size:.6rem; color:var(--gold); opacity:.85; }
+
+h1,h2,h3{ font-family:'Cinzel', serif; font-weight:700; line-height:1.12; letter-spacing:.005em; }
+.section-title{ font-size:clamp(2rem,5vw,3.3rem); margin:18px 0 0; font-weight:800; }
+.accent{ color:var(--gold); font-style:italic; font-weight:600; }
+
+.rule{ display:flex; align-items:center; gap:18px; color:var(--gold); opacity:.55; margin:0 auto; }
+.rule::before,.rule::after{ content:""; height:1px; flex:1; background:linear-gradient(90deg, transparent, var(--gold), transparent); }
+.rule i{ font-size:.5rem; }
+
+.reveal{ opacity:0; transform:translateY(36px); transition:opacity 1s var(--ease), transform 1s var(--ease); }
+.reveal.in{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } }
+
+.btn{
+  font-family:'Barlow Condensed', sans-serif; font-weight:600; font-size:1.02rem; letter-spacing:.12em;
+  text-transform:uppercase; padding:14px 30px; border-radius:50px; cursor:pointer; border:1px solid transparent;
+  display:inline-flex; align-items:center; gap:11px; transition:transform .3s var(--ease), box-shadow .35s, background .35s, color .35s, border-color .35s;
+  position:relative; overflow:hidden;
+}
+.btn-gold{ background:var(--gold-grad); color:#0b0a12; }
+.btn-gold::after{
+  content:""; position:absolute; top:0; left:-80%; width:50%; height:100%;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.45), transparent);
+  transform:skewX(-20deg); transition:left .6s var(--ease);
+}
+.btn-gold:hover::after{ left:130%; }
+.btn-gold:hover{ transform:translateY(-3px); box-shadow:0 16px 40px -12px rgba(227,176,74,.55); }
+.btn-ghost{ background:rgba(255,255,255,.02); color:var(--ink); border-color:var(--line); }
+.btn-ghost:hover{ border-color:var(--gold); color:var(--gold); transform:translateY(-3px); }
+
+/* ============================================================= */
+/*  PRELOADER — aperture iris                                     */
+/* ============================================================= */
+#loader{
+  position:fixed; inset:0; z-index:10000; background:var(--space-0);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+  transition:opacity .7s var(--ease), visibility .7s;
+}
+#loader.done{ opacity:0; visibility:hidden; pointer-events:none; }
+#loader .iris{ width:84px; height:84px; animation:iris-spin 2.6s var(--ease) infinite; filter:drop-shadow(0 0 18px rgba(227,176,74,.45)); }
+@keyframes iris-spin{ 0%{ transform:rotate(0deg) scale(1); } 50%{ transform:rotate(180deg) scale(.88); } 100%{ transform:rotate(360deg) scale(1); } }
+#loader .name{
+  font-family:'Cinzel', serif; font-weight:700; letter-spacing:.42em; font-size:1rem; color:var(--ink);
+  text-transform:uppercase; padding-left:.42em;
+}
+#loader .name b{ color:var(--gold); font-weight:700; }
+#loader .bar{ width:180px; height:1px; background:var(--line); overflow:hidden; border-radius:2px; }
+#loader .bar i{ display:block; height:100%; width:40%; background:var(--gold-grad); animation:load-slide 1.1s var(--ease) infinite; }
+@keyframes load-slide{ 0%{ transform:translateX(-120%);} 100%{ transform:translateX(320%);} }
+@media (prefers-reduced-motion: reduce){ #loader .iris, #loader .bar i{ animation:none; } }
+
+/* ============================================================= */
+/*  NAVBAR                                                        */
+/* ============================================================= */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  transition:background .4s var(--ease), border-color .4s, backdrop-filter .4s;
+  border-bottom:1px solid transparent;
+}
+header.scrolled{ background:rgba(5,6,13,.78); backdrop-filter:blur(16px) saturate(150%); border-bottom:1px solid var(--line); }
+.nav{ display:flex; align-items:center; justify-content:space-between; height:78px; gap:18px; }
+
+.logo{ display:flex; align-items:center; gap:12px; }
+.logo img{ height:34px; width:auto; filter:drop-shadow(0 0 12px rgba(227,176,74,.25)); }
+
+.nav-links{ display:flex; align-items:center; gap:28px; }
+.nav-links a{
+  font-family:'Barlow Condensed', sans-serif; font-weight:500; font-size:1rem; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--muted); position:relative; transition:color .25s; white-space:nowrap;
+}
+.nav-links a::after{ content:""; position:absolute; left:0; bottom:-8px; height:1.5px; width:0; background:var(--gold-grad); transition:width .3s var(--ease); }
+.nav-links a:hover{ color:var(--ink); } .nav-links a:hover::after{ width:100%; }
+
+.nav-cta{ display:flex; align-items:center; gap:14px; }
+.burger{ display:none; background:none; border:none; color:var(--ink); font-size:1.4rem; cursor:pointer; }
+
+/* Language switcher */
+.lang{ position:relative; }
+.lang-btn{
+  font-family:'Barlow Condensed', sans-serif; font-weight:600; letter-spacing:.14em; font-size:.92rem;
+  color:var(--gold); background:rgba(227,176,74,.06); border:1px solid rgba(227,176,74,.35);
+  border-radius:50px; padding:8px 16px; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  transition:background .25s, border-color .25s;
+}
+.lang-btn:hover{ background:rgba(227,176,74,.14); border-color:var(--gold); }
+.lang-btn i{ font-size:.62rem; transition:transform .3s var(--ease); }
+.lang.open .lang-btn i{ transform:rotate(180deg); }
+.lang-menu{
+  position:absolute; top:calc(100% + 10px); right:0; min-width:150px; z-index:1001;
+  background:rgba(9,11,22,.97); border:1px solid var(--line); border-radius:12px; overflow:hidden;
+  backdrop-filter:blur(14px); box-shadow:0 24px 50px -18px rgba(0,0,0,.8);
+  opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .28s var(--ease), transform .28s var(--ease);
+}
+.lang.open .lang-menu{ opacity:1; transform:none; pointer-events:auto; }
+.lang-menu button{
+  width:100%; text-align:left; background:none; border:none; cursor:pointer;
+  font-family:'Barlow Condensed', sans-serif; font-weight:500; letter-spacing:.1em; font-size:.95rem;
+  color:var(--muted); padding:11px 18px; display:flex; align-items:center; gap:11px; transition:background .2s, color .2s;
+}
+.lang-menu button:hover{ background:rgba(227,176,74,.08); color:var(--ink); }
+.lang-menu button.active{ color:var(--gold); }
+.lang-menu button .code{ font-weight:600; color:var(--gold); width:26px; }
+
+.mobile-menu{
+  position:fixed; inset:0; z-index:999; background:rgba(4,5,11,.97); backdrop-filter:blur(12px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
+  opacity:0; pointer-events:none; transition:opacity .4s var(--ease);
+}
+.mobile-menu.open{ opacity:1; pointer-events:auto; }
+.mobile-menu a{ font-family:'Cinzel', serif; font-weight:600; font-size:1.7rem; color:var(--muted); }
+.mobile-menu a:hover{ color:var(--gold); }
+.mobile-menu .close{ position:absolute; top:26px; right:28px; font-size:1.7rem; background:none; border:none; color:var(--ink); cursor:pointer; }
+.mobile-menu .m-langs{ display:flex; gap:10px; margin-top:14px; }
+.mobile-menu .m-langs button{
+  font-family:'Barlow Condensed', sans-serif; font-weight:600; letter-spacing:.1em; font-size:.95rem;
+  background:none; border:1px solid var(--line); color:var(--muted); border-radius:50px; padding:8px 16px; cursor:pointer;
+}
+.mobile-menu .m-langs button.active{ border-color:var(--gold); color:var(--gold); background:rgba(227,176,74,.08); }
+
+/* ============================================================= */
+/*  HERO                                                          */
+/* ============================================================= */
+.hero{ min-height:100vh; display:flex; align-items:center; position:relative; overflow:hidden; padding-top:78px; }
+.hero::before{
+  content:""; position:absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(900px 620px at 18% 110%, rgba(227,176,74,.13), transparent 60%),
+    radial-gradient(820px 600px at 88% -10%, rgba(143,200,234,.10), transparent 60%);
+}
+/* Parallax nebula layers */
+.nebula{ position:absolute; border-radius:50%; filter:blur(70px); z-index:0; pointer-events:none; will-change:transform; }
+.nebula.n1{ width:520px; height:520px; top:-10%; right:-6%; background:radial-gradient(circle, rgba(143,200,234,.13), transparent 65%); }
+.nebula.n2{ width:640px; height:640px; bottom:-24%; left:-10%; background:radial-gradient(circle, rgba(227,176,74,.12), transparent 65%); }
+
+.comet{
+  position:absolute; top:18%; left:-10%; z-index:1; width:5px; height:5px; border-radius:50%;
+  background:var(--ice-soft); box-shadow:0 0 14px 4px rgba(195,227,246,.8);
+  animation:comet 11s var(--ease) infinite; opacity:0;
+}
+.comet::after{
+  content:""; position:absolute; top:50%; right:4px; transform:translateY(-50%);
+  width:240px; height:2px; background:linear-gradient(90deg, transparent, rgba(195,227,246,.85));
+  border-radius:50%;
+}
+@keyframes comet{
+  0%{ opacity:0; transform:translate(0,0) rotate(18deg); }
+  6%{ opacity:1; } 16%{ opacity:1; }
+  24%{ opacity:0; transform:translate(125vw,46vh) rotate(18deg); }
+  100%{ opacity:0; transform:translate(125vw,46vh) rotate(18deg); }
+}
+@media (prefers-reduced-motion: reduce){ .comet{ display:none; } }
+
+/* Expedition frame — thin gold rectangle framing the hero content */
+.hero-frame{
+  position:absolute; inset:110px 4vw 84px; z-index:1; pointer-events:none;
+  border:1px solid rgba(227,176,74,.22); border-radius:6px;
+}
+.hero-frame::before{
+  content:""; position:absolute; top:-1px; left:32px; right:auto; width:120px; height:1px;
+  background:var(--gold-grad);
+}
+.hero-frame .corner{ position:absolute; width:18px; height:18px; border-color:rgba(227,176,74,.6); border-style:solid; border-width:0; }
+.hero-frame .c-tl{ top:-1px; left:-1px; border-top-width:2px; border-left-width:2px; }
+.hero-frame .c-tr{ top:-1px; right:-1px; border-top-width:2px; border-right-width:2px; }
+.hero-frame .c-bl{ bottom:-1px; left:-1px; border-bottom-width:2px; border-left-width:2px; }
+.hero-frame .c-br{ bottom:-1px; right:-1px; border-bottom-width:2px; border-right-width:2px; }
+@media (max-width:720px){ .hero-frame{ inset:96px 12px 76px; } }
+
+.hero-inner{ position:relative; z-index:3; max-width:920px; }
+.hero .eyebrow{ margin-bottom:30px; }
+.hero h1{ font-size:clamp(2.7rem,8.2vw,6rem); font-weight:800; margin-bottom:22px; letter-spacing:.01em; }
+.hero h1 .accent{ display:inline-block; }
+.hero .lede{ font-size:clamp(1.1rem,2.3vw,1.4rem); color:var(--muted); max-width:660px; margin-bottom:40px; font-weight:300; }
+.hero-cta{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:42px; }
+.hero-cta .btn{ padding:16px 34px; }
+
+/* DaVinci Resolve Studio badge */
+.resolve-badge{
+  display:inline-flex; align-items:center; gap:14px;
+  font-family:'Barlow Condensed', sans-serif; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--faint); font-size:.92rem;
+  border:1px solid var(--line); border-radius:50px; padding:10px 22px;
+  background:rgba(255,255,255,.015);
+}
+.resolve-badge .ap{ width:18px; height:18px; animation:ap-slow 14s linear infinite; }
+@keyframes ap-slow{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .resolve-badge .ap{ animation:none; } }
+.resolve-badge b{ color:var(--gold); font-weight:600; }
+
+.anim-up{ opacity:0; transform:translateY(30px); animation:up 1s var(--ease) forwards; }
+@keyframes up{ to{ opacity:1; transform:none; } }
+
+.scroll-hint{
+  position:absolute; bottom:30px; left:50%; transform:translateX(-50%); z-index:3;
+  font-family:'Barlow Condensed', sans-serif; font-size:.82rem; letter-spacing:.28em; text-transform:uppercase;
+  color:var(--faint); display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.scroll-hint .bar{ width:1px; height:46px; background:linear-gradient(var(--gold),transparent); animation:drop 2.2s var(--ease) infinite; }
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ============================================================= */
+/*  MARQUEE TICKER                                                */
+/* ============================================================= */
+.ticker{ background:var(--space-0); border-top:1px solid var(--line); border-bottom:1px solid var(--line); overflow:hidden; padding:16px 0; position:relative; z-index:2; }
+.ticker-track{ display:flex; gap:50px; white-space:nowrap; width:max-content; animation:scroll 34s linear infinite; }
+.ticker:hover .ticker-track{ animation-play-state:paused; }
+.ticker span.seq{ font-family:'Barlow Condensed', sans-serif; font-weight:500; letter-spacing:.2em; text-transform:uppercase; font-size:1.02rem; color:var(--muted); display:inline-flex; align-items:center; gap:50px; }
+.ticker b{ color:var(--gold); font-weight:600; }
+.ticker .dot{ color:var(--gold); }
+@keyframes scroll{ to{ transform:translateX(-50%); } }
+@media (prefers-reduced-motion: reduce){ .ticker-track{ animation:none; } }
+
+/* ============================================================= */
+/*  ABOUT — The Studio                                            */
+/* ============================================================= */
+.about-grid{ display:grid; grid-template-columns:0.92fr 1.08fr; gap:64px; align-items:center; margin-top:50px; }
+.portrait{
+  position:relative; aspect-ratio:4/5; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);
+  background:radial-gradient(120% 120% at 25% 12%, rgba(227,176,74,.16), transparent 55%),
+             radial-gradient(120% 120% at 88% 92%, rgba(143,200,234,.16), transparent 55%), var(--surface);
+  display:grid; place-items:center; text-align:center;
+}
+.portrait .emblem{ width:44%; opacity:.9; filter:drop-shadow(0 0 34px rgba(227,176,74,.35)); animation:ap-slow 40s linear infinite; }
+.portrait .ph-note{ position:absolute; bottom:20px; left:0; right:0; color:var(--faint); font-family:'Barlow Condensed', sans-serif; letter-spacing:.14em; text-transform:uppercase; font-size:.8rem; }
+.portrait .frame{ position:absolute; inset:14px; border:1px solid rgba(227,176,74,.35); border-radius:8px; pointer-events:none; }
+
+.about-body h2{ font-size:clamp(1.9rem,4.2vw,2.9rem); margin:16px 0 14px; font-weight:800; }
+.lead-quote{ font-style:italic; color:var(--gold-soft); font-size:1.18rem; margin-bottom:22px; }
+.about-body p{ color:var(--muted); margin-bottom:18px; max-width:580px; }
+.about-body .btn{ margin-top:10px; }
+
+.stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:46px; }
+.stat{ border:1px solid var(--line); border-radius:12px; padding:22px 18px; background:rgba(255,255,255,.012); transition:border-color .3s, transform .3s; }
+.stat:hover{ border-color:rgba(227,176,74,.4); transform:translateY(-4px); }
+.stat .n{ font-family:'Cinzel', serif; font-weight:700; font-size:2rem; color:var(--gold); line-height:1; }
+.stat .n small{ font-size:1.2rem; }
+.stat .l{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:.78rem; color:var(--muted); margin-top:9px; }
+
+.blockquote{ margin-top:46px; padding:26px 30px; border-left:2px solid var(--gold); background:rgba(227,176,74,.04); border-radius:0 12px 12px 0; }
+.blockquote p{ font-style:italic; font-size:1.12rem; color:var(--ink); margin:0; }
+.blockquote cite{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.16em; text-transform:uppercase; font-size:.8rem; color:var(--gold); display:block; margin-top:12px; font-style:normal; }
+
+/* ============================================================= */
+/*  SKILLS — The Craft                                            */
+/* ============================================================= */
+.head-center{ text-align:center; max-width:720px; margin:0 auto 60px; }
+.head-center .eyebrow{ justify-content:center; }
+.head-center .sub{ color:var(--muted); margin-top:18px; }
+
+.craft-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; }
+.craft-card{
+  position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:34px 30px 32px; overflow:hidden; transition:transform .4s var(--ease), border-color .4s, background .4s;
+}
+.craft-card::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 120% at 100% 0%, rgba(227,176,74,.08), transparent 55%); opacity:0; transition:opacity .4s; }
+.craft-card:hover{ transform:translateY(-8px); border-color:rgba(227,176,74,.4); background:var(--surface-2); }
+.craft-card:hover::after{ opacity:1; }
+.craft-card .tag{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.22em; text-transform:uppercase; font-size:.78rem; color:var(--ice); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+.craft-card .tag i{ color:var(--gold); }
+.craft-card h3{ font-size:1.4rem; font-weight:700; margin-bottom:8px; }
+.craft-card .meta{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.06em; text-transform:uppercase; font-size:.82rem; color:var(--faint); margin-bottom:16px; }
+.craft-card p{ color:var(--muted); font-size:.98rem; position:relative; z-index:1; }
+
+/* ============================================================= */
+/*  PIPELINE — One Suite, Five Rooms                              */
+/* ============================================================= */
+.pipeline{ margin-top:70px; position:relative; }
+.pipe-track{ position:absolute; top:37px; left:6%; right:6%; height:1px; background:var(--line); }
+.pipe-track i{ position:absolute; inset:0; background:var(--gold-grad); transform-origin:left; transform:scaleX(0); transition:transform 2.4s var(--ease); }
+.pipeline.lit .pipe-track i{ transform:scaleX(1); }
+.pipe-steps{ display:grid; grid-template-columns:repeat(5,1fr); gap:18px; position:relative; }
+.pipe{ text-align:center; padding:0 8px; }
+.pipe .orb{
+  width:74px; height:74px; margin:0 auto 22px; border-radius:50%;
+  border:1px solid var(--line); background:var(--surface);
+  display:grid; place-items:center; color:var(--gold); font-size:1.5rem;
+  transition:transform .4s var(--ease), border-color .4s, box-shadow .4s; position:relative; z-index:1;
+}
+.pipe:hover .orb{ transform:translateY(-6px) scale(1.06); border-color:var(--gold); box-shadow:0 0 34px rgba(227,176,74,.3); }
+.pipe .step{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.3em; font-size:.74rem; color:var(--faint); text-transform:uppercase; }
+.pipe h3{ font-size:1.25rem; margin:8px 0 10px; }
+.pipe p{ color:var(--muted); font-size:.92rem; line-height:1.65; }
+.pipe-note{
+  margin:56px auto 0; max-width:620px; text-align:center; color:var(--muted); font-style:italic;
+  border-top:1px solid var(--line); padding-top:30px;
+}
+.pipe-note b{ color:var(--gold); font-style:normal; }
+@media (max-width:920px){
+  .pipe-steps{ grid-template-columns:1fr 1fr; }
+  .pipe-track{ display:none; }
+}
+@media (max-width:560px){ .pipe-steps{ grid-template-columns:1fr; } }
+
+/* ============================================================= */
+/*  BEFORE / AFTER comparison slider                              */
+/* ============================================================= */
+.ba-wrap{ max-width:960px; margin:0 auto; }
+.ba{
+  position:relative; aspect-ratio:16/9; border-radius:var(--radius); overflow:hidden;
+  border:1px solid var(--line); cursor:ew-resize; user-select:none; touch-action:none;
+  box-shadow:0 30px 70px -28px rgba(0,0,0,.9);
+}
+/* REPLACE IMAGE: swap these two gradient layers for real frames —
+   .ba-before → <img src="assets/before.jpg">  (flat / log frame)
+   .ba-after  → <img src="assets/after.jpg">   (final grade)
+   Keep the class names; object-fit:cover is already handled. */
+.ba .layer{ position:absolute; inset:0; }
+.ba .layer img{ width:100%; height:100%; object-fit:cover; }
+.ba-after{
+  background:
+    radial-gradient(120% 100% at 30% 20%, rgba(227,176,74,.34), transparent 55%),
+    radial-gradient(110% 110% at 80% 85%, rgba(20,90,120,.55), transparent 60%),
+    linear-gradient(160deg, #14243c 0%, #0b1526 45%, #241a10 100%);
+}
+.ba-before{
+  background:linear-gradient(160deg, #4a5148 0%, #3e453f 45%, #35392f 100%);
+  clip-path:inset(0 calc(100% - var(--ba, 50%)) 0 0); z-index:2;
+}
+.ba .divider{
+  position:absolute; top:0; bottom:0; left:var(--ba, 50%); width:2px; margin-left:-1px; z-index:4;
+  background:var(--gold); box-shadow:0 0 18px rgba(227,176,74,.7);
+}
+.ba .handle{
+  position:absolute; top:50%; left:var(--ba, 50%); transform:translate(-50%,-50%); z-index:5;
+  width:58px; height:58px; border-radius:50%; background:rgba(9,11,22,.85); border:1.5px solid var(--gold);
+  display:grid; place-items:center; backdrop-filter:blur(6px);
+  box-shadow:0 0 30px rgba(227,176,74,.35);
+}
+.ba .handle svg{ width:26px; height:26px; }
+.ba .tagb{
+  position:absolute; top:18px; z-index:6; font-family:'Barlow Condensed', sans-serif; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase; font-size:.78rem; padding:6px 14px; border-radius:6px;
+  background:rgba(4,5,11,.7); border:1px solid var(--line); backdrop-filter:blur(4px);
+}
+.ba .tag-before{ left:18px; color:var(--muted); }
+.ba .tag-after{ right:18px; color:var(--gold); border-color:rgba(227,176,74,.4); }
+.ba-note{ text-align:center; color:var(--faint); font-size:.9rem; margin-top:20px; font-style:italic; }
+
+/* ============================================================= */
+/*  FEATURED                                                      */
+/* ============================================================= */
+.featured-grid{ display:grid; grid-template-columns:1fr 1.1fr; gap:56px; align-items:center; margin-top:30px; }
+.featured-badge{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.26em; text-transform:uppercase; color:var(--gold); font-size:.85rem; margin-bottom:14px; display:flex; align-items:center; gap:12px; }
+.featured-badge .pill{ background:rgba(227,176,74,.12); border:1px solid rgba(227,176,74,.4); color:var(--gold); padding:4px 12px; border-radius:50px; font-weight:600; }
+.featured-info h2{ font-size:clamp(1.9rem,4.6vw,3rem); font-weight:800; margin-bottom:16px; }
+.featured-info p{ color:var(--muted); margin-bottom:24px; max-width:540px; }
+.featured-stats{ display:flex; gap:34px; flex-wrap:wrap; margin:26px 0; }
+.featured-stats .fs .n{ font-family:'Cinzel', serif; font-weight:700; font-size:1.5rem; color:var(--gold); }
+.featured-stats .fs .l{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:.74rem; color:var(--muted); }
+
+/* ============================================================= */
+/*  VIDEO PLACEHOLDER (shared)                                    */
+/* ============================================================= */
+.video-ph{
+  position:relative; aspect-ratio:16/9; border-radius:var(--radius); overflow:hidden; cursor:pointer;
+  background:linear-gradient(135deg,#11152a,#080a16); border:1px solid var(--line);
+  display:flex; flex-direction:column; justify-content:flex-end;
+  transition:transform .4s var(--ease), border-color .4s, box-shadow .4s;
+}
+.video-ph::before{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(120% 120% at 28% 18%, rgba(227,176,74,.12), transparent 55%),
+             radial-gradient(120% 120% at 82% 90%, rgba(143,200,234,.12), transparent 55%);
+  opacity:.7; transition:opacity .4s;
+}
+/* gold sheen sweep on hover */
+.video-ph::after{
+  content:""; position:absolute; top:0; left:-70%; width:45%; height:100%; z-index:1;
+  background:linear-gradient(105deg, transparent, rgba(243,205,130,.10), transparent);
+  transform:skewX(-18deg); transition:left .7s var(--ease);
+}
+.video-ph:hover::after{ left:135%; }
+.video-ph:hover{ transform:translateY(-6px); border-color:rgba(227,176,74,.4); box-shadow:0 26px 56px -22px rgba(0,0,0,.85); }
+.video-ph:hover::before{ opacity:1; }
+.video-ph .play{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2;
+  width:76px; height:76px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(6px);
+  color:var(--ink); font-size:1.4rem; transition:transform .35s var(--ease), background .35s, color .35s;
+}
+.video-ph .play i{ margin-left:4px; }
+.video-ph:hover .play{ transform:translate(-50%,-50%) scale(1.12); background:var(--gold-grad); color:#0b0a12; }
+.video-ph .meta{ position:relative; z-index:2; padding:18px 20px; display:flex; align-items:flex-end; justify-content:space-between; gap:14px; background:linear-gradient(transparent, rgba(4,5,11,.9)); }
+.video-ph .cat{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.16em; text-transform:uppercase; font-size:.78rem; color:var(--gold); }
+.video-ph .ttl{ font-family:'Cinzel', serif; font-weight:600; font-size:1.05rem; margin-top:3px; }
+.video-ph .tc{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.06em; font-size:.86rem; color:var(--muted); white-space:nowrap; }
+.video-ph .badge{ position:absolute; top:16px; left:16px; z-index:2; font-family:'Barlow Condensed', sans-serif; letter-spacing:.16em; text-transform:uppercase; font-size:.7rem; padding:5px 11px; border-radius:6px; background:rgba(4,5,11,.65); border:1px solid var(--line); color:var(--ice); }
+
+.featured-video{ box-shadow:0 30px 70px -28px rgba(0,0,0,.9); }
+
+/* ============================================================= */
+/*  PORTFOLIO / REELS                                             */
+/* ============================================================= */
+.tabs{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:44px; }
+.tab{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:.92rem; cursor:pointer; padding:9px 20px; border-radius:50px; border:1px solid var(--line); color:var(--muted); background:var(--surface); transition:all .25s var(--ease); }
+.tab.active{ background:var(--gold-grad); color:#0b0a12; border-color:transparent; font-weight:600; }
+.tab:hover:not(.active){ border-color:var(--gold); color:var(--gold); }
+.reels-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:24px; }
+
+/* ============================================================= */
+/*  TESTIMONIALS                                                  */
+/* ============================================================= */
+.testi-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; margin-top:20px; }
+.testi{
+  position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:38px 32px 30px; transition:transform .4s var(--ease), border-color .4s;
+}
+.testi:hover{ transform:translateY(-6px); border-color:rgba(227,176,74,.4); }
+.testi .qm{
+  position:absolute; top:-18px; left:26px; width:38px; height:38px; border-radius:50%;
+  background:var(--gold-grad); color:#0b0a12; display:grid; place-items:center; font-size:.9rem;
+  box-shadow:0 8px 22px -8px rgba(227,176,74,.6);
+}
+.testi p{ font-style:italic; color:var(--ink); font-size:1.02rem; margin-bottom:20px; }
+.testi .who{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.12em; text-transform:uppercase; font-size:.82rem; color:var(--gold); }
+.testi .role{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.08em; font-size:.8rem; color:var(--faint); text-transform:uppercase; }
+.testi .starrow{ color:var(--gold); font-size:.7rem; letter-spacing:4px; margin-bottom:14px; }
+
+/* ============================================================= */
+/*  SERVICES                                                      */
+/* ============================================================= */
+.services{ margin-top:54px; border-top:1px solid var(--line); }
+.srv{ display:grid; grid-template-columns:90px 1fr auto; gap:30px; align-items:center; padding:36px 14px; border-bottom:1px solid var(--line); transition:background .35s var(--ease), padding .35s var(--ease); cursor:pointer; }
+.srv:hover{ background:var(--surface); padding-left:26px; padding-right:26px; }
+.srv .num{ font-family:'Cinzel', serif; font-weight:700; font-size:1.8rem; color:var(--gold-deep); transition:color .3s; }
+.srv:hover .num{ color:var(--gold); }
+.srv .info h3{ font-size:1.45rem; font-weight:700; margin-bottom:7px; transition:color .3s; }
+.srv:hover .info h3{ color:var(--gold); }
+.srv .info p{ color:var(--muted); font-size:.98rem; max-width:600px; }
+.srv .go{ width:50px; height:50px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; color:var(--muted); transition:all .3s var(--ease); flex-shrink:0; }
+.srv:hover .go{ background:var(--gold-grad); color:#0b0a12; border-color:transparent; transform:rotate(-45deg); }
+
+/* ============================================================= */
+/*  CONTACT                                                       */
+/* ============================================================= */
+.contact{ text-align:center; }
+.contact .mark-lg{ width:74px; height:74px; margin:0 auto 24px; filter:drop-shadow(0 0 26px rgba(227,176,74,.4)); animation:ap-slow 30s linear infinite; }
+.contact h2{ font-size:clamp(2.1rem,5.4vw,3.4rem); font-weight:800; margin:10px 0 18px; }
+.contact .sub{ color:var(--muted); max-width:540px; margin:0 auto 40px; }
+.form{ max-width:600px; margin:0 auto; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:36px; }
+.field{ margin-bottom:20px; }
+.field label{ display:block; font-family:'Barlow Condensed', sans-serif; letter-spacing:.12em; text-transform:uppercase; font-size:.82rem; color:var(--gold); margin-bottom:9px; }
+.field input, .field textarea{ width:100%; background:var(--space-0); border:1px solid var(--line); border-radius:11px; padding:14px 16px; color:var(--ink); font-family:'Spectral', serif; font-size:1rem; transition:border-color .25s, box-shadow .25s; resize:vertical; }
+.field input::placeholder, .field textarea::placeholder{ color:var(--faint); }
+.field input:focus, .field textarea:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(227,176,74,.14); }
+.form .btn-gold{ width:100%; justify-content:center; padding:16px; }
+.form-err{ display:none; color:#e88b8b; font-size:.92rem; margin-top:14px; text-align:center; }
+.form-err.show{ display:block; }
+.contact-methods{ display:flex; justify-content:center; flex-wrap:wrap; gap:14px 30px; margin-top:36px; }
+.contact-methods a{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.08em; color:var(--muted); display:inline-flex; align-items:center; gap:10px; transition:color .25s; }
+.contact-methods a i{ color:var(--gold); }
+.contact-methods a:hover{ color:var(--ink); }
+
+.success{ display:none; max-width:600px; margin:0 auto; text-align:center; background:var(--surface); border:1px solid rgba(227,176,74,.4); border-radius:var(--radius); padding:50px 40px; }
+.success.show{ display:block; animation:up .7s var(--ease); }
+.success .em{ font-size:2.6rem; margin-bottom:14px; }
+.success h3{ font-size:1.8rem; font-weight:700; margin-bottom:12px; }
+.success p{ color:var(--muted); }
+
+/* ============================================================= */
+/*  FOOTER                                                        */
+/* ============================================================= */
+footer{ border-top:1px solid var(--line); padding:60px 0 44px; background:var(--space-0); position:relative; z-index:2; }
+.foot-top{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:16px; padding-bottom:36px; border-bottom:1px solid var(--line); }
+.foot-top img{ height:96px; width:auto; }
+.foot-top .tagline{ color:var(--muted); font-style:italic; max-width:420px; }
+.foot-top .resolve-note{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.16em; text-transform:uppercase; font-size:.8rem; color:var(--faint); }
+.foot-top .resolve-note b{ color:var(--gold); font-weight:600; }
+.foot-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; margin-top:8px; }
+.foot-links a{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.1em; text-transform:uppercase; font-size:.9rem; color:var(--muted); transition:color .25s; }
+.foot-links a:hover{ color:var(--gold); }
+.foot-bottom{ display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding-top:30px; }
+.socials{ display:flex; gap:13px; }
+.socials a{ width:44px; height:44px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; color:var(--muted); transition:all .3s var(--ease); }
+.socials a:hover{ color:var(--gold); border-color:var(--gold); transform:translateY(-3px); }
+.copy{ font-family:'Barlow Condensed', sans-serif; letter-spacing:.08em; font-size:.86rem; color:var(--faint); }
+
+/* ============================================================= */
+/*  MODAL — reserved video slot                                   */
+/* ============================================================= */
+.modal{
+  position:fixed; inset:0; z-index:5000; display:grid; place-items:center; padding:24px;
+  background:rgba(4,5,11,.85); backdrop-filter:blur(10px);
+  opacity:0; pointer-events:none; transition:opacity .35s var(--ease);
+}
+.modal.open{ opacity:1; pointer-events:auto; }
+.modal-card{
+  max-width:480px; width:100%; text-align:center; background:var(--surface); border:1px solid rgba(227,176,74,.4);
+  border-radius:var(--radius); padding:46px 38px; position:relative;
+  transform:translateY(24px) scale(.97); transition:transform .35s var(--ease);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.9);
+}
+.modal.open .modal-card{ transform:none; }
+.modal-card .x{ position:absolute; top:16px; right:18px; background:none; border:none; color:var(--muted); font-size:1.2rem; cursor:pointer; transition:color .2s; }
+.modal-card .x:hover{ color:var(--gold); }
+.modal-card .ap{ width:52px; height:52px; margin:0 auto 20px; animation:ap-slow 18s linear infinite; filter:drop-shadow(0 0 16px rgba(227,176,74,.4)); }
+.modal-card h3{ font-size:1.5rem; margin-bottom:12px; }
+.modal-card p{ color:var(--muted); margin-bottom:26px; }
+
+/* ============================================================= */
+/*  RESPONSIVE                                                    */
+/* ============================================================= */
+@media (max-width:1020px){ .nav-links{ gap:18px; } }
+@media (max-width:920px){
+  .nav-links{ display:none; } .nav-cta .btn-ghost{ display:none; } .nav-cta .btn-gold{ display:none; } .burger{ display:block; }
+  .about-grid, .featured-grid{ grid-template-columns:1fr; gap:42px; }
+  .featured-info{ order:2; } .featured-media{ order:1; }
+  .portrait{ max-width:380px; }
+  .stats{ grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width:560px){
+  .wrap{ padding:0 20px; }
+  .srv{ grid-template-columns:auto 1fr auto; gap:18px; } .srv .num{ font-size:1.4rem; }
+  .hero-cta{ width:100%; } .hero-cta .btn{ flex:1; justify-content:center; }
+  .ba .handle{ width:46px; height:46px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Aperture symbol — reused everywhere via <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="aperture">
+      <g fill="none" stroke="#e3b04a" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="0" cy="0" r="120" stroke-width="8.16"/>
+        <line x1="0" y1="-120" x2="51.96" y2="-30" stroke-width="15"/>
+        <line x1="103.92" y1="-60" x2="51.96" y2="30" stroke-width="15"/>
+        <line x1="103.92" y1="60" x2="0" y2="60" stroke-width="15"/>
+        <line x1="0" y1="120" x2="-51.96" y2="30" stroke-width="15"/>
+        <line x1="-103.92" y1="60" x2="-51.96" y2="-30" stroke-width="15"/>
+        <line x1="-103.92" y1="-60" x2="0" y2="-60" stroke-width="15"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- Preloader -->
+<div id="loader" aria-hidden="true">
+  <svg class="iris" viewBox="-154 -154 308 308"><use href="#aperture"/></svg>
+  <div class="name">Vision<b>Craft</b>&nbsp;AI</div>
+  <div class="bar"><i></i></div>
+</div>
+
+<!-- Starfield -->
+<canvas id="stars"></canvas>
+
+<!-- ============================================================= -->
+<!--  NAVBAR                                                       -->
+<!-- ============================================================= -->
+<header id="header">
+  <div class="wrap nav">
+    <a href="#hero" class="logo" aria-label="VisionCraft AI — home">
+      <img src="assets/VisionCraftAI_Horizontal_gold.svg" alt="VisionCraft AI" />
+    </a>
+
+    <nav class="nav-links">
+      <a href="#about" data-i18n="nav.about">The Studio</a>
+      <a href="#skills" data-i18n="nav.craft">The Craft</a>
+      <a href="#pipeline" data-i18n="nav.pipeline">Pipeline</a>
+      <a href="#work" data-i18n="nav.work">The Work</a>
+      <a href="#services" data-i18n="nav.services">Services</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+
+    <div class="nav-cta">
+      <div class="lang" id="lang">
+        <button class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
+          <i class="fa-solid fa-globe" style="font-size:.85rem"></i><span id="langCode">EN</span><i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="lang-menu" id="langMenu" role="listbox">
+          <button data-lang="en"><span class="code">EN</span> English</button>
+          <button data-lang="fr"><span class="code">FR</span> Français</button>
+          <button data-lang="de"><span class="code">DE</span> Deutsch</button>
+          <button data-lang="pl"><span class="code">PL</span> Polski</button>
+        </div>
+      </div>
+      <a href="#contact" class="btn btn-gold"><i class="fa-solid fa-bolt"></i> <span data-i18n="nav.cta">Start a Project</span></a>
+      <button class="burger" id="burger" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close" id="closeMenu" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+  <a href="#about" data-i18n="nav.about">The Studio</a>
+  <a href="#skills" data-i18n="nav.craft">The Craft</a>
+  <a href="#pipeline" data-i18n="nav.pipeline">Pipeline</a>
+  <a href="#work" data-i18n="nav.work">The Work</a>
+  <a href="#services" data-i18n="nav.services">Services</a>
+  <a href="#contact" data-i18n="nav.contact">Contact</a>
+  <a href="#contact" class="btn btn-gold" style="margin-top:10px"><i class="fa-solid fa-bolt"></i> <span data-i18n="nav.cta">Start a Project</span></a>
+  <div class="m-langs" id="mLangs">
+    <button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="de">DE</button><button data-lang="pl">PL</button>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!--  HERO                                                         -->
+<!-- ============================================================= -->
+<section class="hero" id="hero">
+  <span class="comet"></span>
+  <div class="nebula n1" data-depth="18"></div>
+  <div class="nebula n2" data-depth="-26"></div>
+  <div class="hero-frame" aria-hidden="true">
+    <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
+  </div>
+
+  <div class="wrap hero-inner">
+    <div class="eyebrow anim-up" style="animation-delay:.1s" data-i18n="hero.eyebrow">Cinematic Post-Production Studio</div>
+
+    <h1 class="anim-up" style="animation-delay:.22s"><span data-i18n="hero.t1">Where Footage</span> <span class="accent" data-i18n="hero.t2">Comes Alive</span></h1>
+
+    <p class="lede anim-up" style="animation-delay:.36s" data-i18n="hero.lede">
+      Cinematic colour, restored sound and AI-accelerated editing — crafted frame by frame in
+      DaVinci Resolve Studio for documentaries, brands and creators who refuse to look ordinary.
+    </p>
+
+    <div class="hero-cta anim-up" style="animation-delay:.5s">
+      <a href="#work" class="btn btn-gold"><i class="fa-solid fa-play"></i> <span data-i18n="hero.cta1">View Our Work</span></a>
+      <a href="#contact" class="btn btn-ghost"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="hero.cta2">Start a Project</span></a>
+    </div>
+
+    <div class="anim-up" style="animation-delay:.62s">
+      <span class="resolve-badge">
+        <svg class="ap" viewBox="-154 -154 308 308"><use href="#aperture"/></svg>
+        <span data-i18n="hero.badge1">Powered by</span>&nbsp;<b>DaVinci Resolve Studio</b>
+      </span>
+    </div>
+  </div>
+  <div class="scroll-hint"><span data-i18n="hero.scroll">Scroll</span><span class="bar"></span></div>
+</section>
+
+<!-- ============================================================= -->
+<!--  TICKER                                                       -->
+<!-- ============================================================= -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack">
+    <span class="seq">
+      <b data-i18n="ticker.1">Available for projects</b> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.2">Colour Grading</span> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.3">Audio Restoration</span> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.4">AI-Powered Editing</span> <i class="fa-solid fa-star dot"></i>
+      <b data-i18n="ticker.5">Now booking 2026</b> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.6">Documentary &amp; Brand Films</span> <i class="fa-solid fa-star dot"></i>
+    </span>
+    <span class="seq" aria-hidden="true">
+      <b data-i18n="ticker.1">Available for projects</b> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.2">Colour Grading</span> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.3">Audio Restoration</span> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.4">AI-Powered Editing</span> <i class="fa-solid fa-star dot"></i>
+      <b data-i18n="ticker.5">Now booking 2026</b> <i class="fa-solid fa-star dot"></i>
+      <span data-i18n="ticker.6">Documentary &amp; Brand Films</span> <i class="fa-solid fa-star dot"></i>
+    </span>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!--  ABOUT — The Studio                                            -->
+<!-- ============================================================= -->
+<section id="about">
+  <div class="wrap">
+    <div class="reveal"><span class="eyebrow" data-i18n="about.eyebrow">The Studio</span></div>
+    <div class="about-grid">
+      <!-- REPLACE IMAGE: swap this emblem panel for a studio photo —
+           <img src="assets/studio.jpg" alt="VisionCraft AI studio" style="width:100%;height:100%;object-fit:cover"> -->
+      <div class="portrait reveal">
+        <span class="frame"></span>
+        <svg class="emblem" viewBox="-154 -154 308 308"><use href="#aperture"/></svg>
+        <div class="ph-note" data-i18n="about.ph">Studio photo coming soon</div>
+      </div>
+
+      <div class="about-body reveal">
+        <h2><span data-i18n="about.t1">Post-Production with</span> <span class="accent" data-i18n="about.t2">Purpose</span></h2>
+        <p class="lead-quote" data-i18n="about.quote">“Every frame is a decision. We make the ones the audience feels but never notices.”</p>
+        <p data-i18n="about.p1">
+          VisionCraft AI is a post-production studio that lives in the details — the colour that sets a mood,
+          dialogue cleaned until it disappears into clarity, the cut that keeps a viewer leaning in.
+        </p>
+        <p data-i18n="about.p2">
+          From short-form social to long-form documentary, we pair traditional craft with modern AI tooling
+          inside DaVinci Resolve Studio — work that’s faster to make and impossible to scroll past.
+        </p>
+        <a href="#work" class="btn btn-ghost"><span data-i18n="about.btn">View Showreel</span> <i class="fa-solid fa-arrow-right"></i></a>
+
+        <!-- REPLACE stat numbers with your real figures -->
+        <div class="stats">
+          <div class="stat"><div class="n"><span class="count" data-to="8">0</span>+</div><div class="l" data-i18n="about.st1">Years of Craft</div></div>
+          <div class="stat"><div class="n"><span class="count" data-to="300">0</span>+</div><div class="l" data-i18n="about.st2">Projects Delivered</div></div>
+          <div class="stat"><div class="n"><span class="count" data-to="4">0</span></div><div class="l" data-i18n="about.st3">Delivery Languages</div></div>
+          <div class="stat"><div class="n"><span class="count" data-to="24">0</span><small>h</small></div><div class="l" data-i18n="about.st4">First Response</div></div>
+        </div>
+
+        <div class="blockquote">
+          <p data-i18n="about.bq">“Great editing is invisible. You don’t see the work — you just can’t look away.”</p>
+          <cite>— VisionCraft AI</cite>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  SKILLS — The Craft                                            -->
+<!-- ============================================================= -->
+<section id="skills" class="band">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <span class="eyebrow" data-i18n="craft.eyebrow">The Craft</span>
+      <h2 class="section-title"><span data-i18n="craft.t1">What We Bring to</span> <span class="accent" data-i18n="craft.t2">the Cut</span></h2>
+      <p class="sub" data-i18n="craft.sub">A focused toolkit built around image, sound and intelligent automation — every discipline below is part of the standard delivery.</p>
+    </div>
+
+    <div class="craft-grid">
+      <div class="craft-card reveal">
+        <div class="tag"><i class="fa-solid fa-circle-half-stroke"></i> <span data-i18n="craft.c1t">The Foundation</span></div>
+        <h3 data-i18n="craft.c1h">Colour Correction</h3>
+        <div class="meta">Balance &middot; Match &middot; Exposure</div>
+        <p data-i18n="craft.c1p">Balancing exposure, white balance and contrast so every shot matches and looks the way it was meant to be seen.</p>
+      </div>
+      <div class="craft-card reveal">
+        <div class="tag"><i class="fa-solid fa-palette"></i> <span data-i18n="craft.c2t">The Mood</span></div>
+        <h3 data-i18n="craft.c2h">Colour Grading</h3>
+        <div class="meta">Look Dev &middot; Tone &middot; Style</div>
+        <p data-i18n="craft.c2p">Crafting a cinematic look and emotional tone — from teal-and-orange blockbuster to soft documentary realism.</p>
+      </div>
+      <div class="craft-card reveal">
+        <div class="tag"><i class="fa-solid fa-wave-square"></i> <span data-i18n="craft.c3t">The Clarity</span></div>
+        <h3 data-i18n="craft.c3h">Audio Restoration</h3>
+        <div class="meta">De-noise &middot; Repair &middot; Mix</div>
+        <p data-i18n="craft.c3p">Removing noise, hum and clipping; rescuing damaged dialogue and delivering a clean, broadcast-ready mix in Fairlight.</p>
+      </div>
+      <div class="craft-card reveal">
+        <div class="tag"><i class="fa-solid fa-robot"></i> <span data-i18n="craft.c4t">The Edge</span></div>
+        <h3 data-i18n="craft.c4h">AI-Powered Editing</h3>
+        <div class="meta">Transcribe &middot; Reframe &middot; Upscale</div>
+        <p data-i18n="craft.c4p">Leveraging AI for transcription, auto-cuts, smart reframing, upscaling and rapid rough-cut generation.</p>
+      </div>
+      <div class="craft-card reveal">
+        <div class="tag"><i class="fa-solid fa-scissors"></i> <span data-i18n="craft.c5t">The Story</span></div>
+        <h3 data-i18n="craft.c5h">Editing &amp; Pacing</h3>
+        <div class="meta">Structure &middot; Rhythm &middot; Flow</div>
+        <p data-i18n="craft.c5p">Pacing, rhythm and narrative structure — assembling footage into a cut that holds attention to the last frame.</p>
+      </div>
+      <div class="craft-card reveal">
+        <div class="tag"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="craft.c6t">The Polish</span></div>
+        <h3 data-i18n="craft.c6h">Motion &amp; VFX</h3>
+        <div class="meta">Fusion &middot; Titles &middot; Clean-up</div>
+        <p data-i18n="craft.c6p">Titles, lower-thirds, clean-ups and subtle Fusion compositing that elevates the final result without distracting from it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  PIPELINE — DaVinci Resolve Studio                             -->
+<!-- ============================================================= -->
+<section id="pipeline">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <span class="eyebrow" data-i18n="pipe.eyebrow">The Pipeline</span>
+      <h2 class="section-title"><span data-i18n="pipe.t1">One Suite.</span> <span class="accent" data-i18n="pipe.t2">Five Rooms.</span></h2>
+      <p class="sub" data-i18n="pipe.sub">Every project moves through the complete DaVinci Resolve Studio pipeline under one roof — no round-tripping, no generational loss.</p>
+    </div>
+
+    <div class="pipeline reveal" id="pipelineEl">
+      <div class="pipe-track"><i></i></div>
+      <div class="pipe-steps">
+        <div class="pipe">
+          <div class="orb"><i class="fa-solid fa-scissors"></i></div>
+          <div class="step">01</div><h3>Edit</h3>
+          <p data-i18n="pipe.p1">Structure, rhythm and pacing — the story is found on the timeline.</p>
+        </div>
+        <div class="pipe">
+          <div class="orb"><i class="fa-solid fa-palette"></i></div>
+          <div class="step">02</div><h3>Color</h3>
+          <p data-i18n="pipe.p2">Correction and grading: a look that serves the story, matched shot to shot.</p>
+        </div>
+        <div class="pipe">
+          <div class="orb"><i class="fa-solid fa-headphones"></i></div>
+          <div class="step">03</div><h3>Fairlight</h3>
+          <p data-i18n="pipe.p3">Dialogue rescue, sound design and a broadcast-ready mix.</p>
+        </div>
+        <div class="pipe">
+          <div class="orb"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div class="step">04</div><h3>Fusion</h3>
+          <p data-i18n="pipe.p4">Titles, clean-ups, compositing and subtle VFX that never distract.</p>
+        </div>
+        <div class="pipe">
+          <div class="orb"><i class="fa-solid fa-clapperboard"></i></div>
+          <div class="step">05</div><h3>Deliver</h3>
+          <p data-i18n="pipe.p5">Colour-managed masters for cinema, broadcast, web and social.</p>
+        </div>
+      </div>
+      <p class="pipe-note reveal"><span data-i18n="pipe.note1">Graded, mixed and mastered end-to-end in</span> <b>DaVinci Resolve Studio</b> — <span data-i18n="pipe.note2">the same toolchain trusted by Hollywood colour houses.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  BEFORE / AFTER — The Proof                                    -->
+<!-- ============================================================= -->
+<section id="proof" class="band">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <span class="eyebrow" data-i18n="ba.eyebrow">The Proof</span>
+      <h2 class="section-title"><span data-i18n="ba.t1">The Grade Changes</span> <span class="accent" data-i18n="ba.t2">Everything</span></h2>
+      <p class="sub" data-i18n="ba.sub">Drag the handle to compare a flat camera log with the final cinematic grade.</p>
+    </div>
+
+    <div class="ba-wrap reveal">
+      <div class="ba" id="baSlider" role="slider" aria-label="Before / after comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+        <!-- REPLACE IMAGE: put real frames inside the two layers below, e.g.
+             <div class="layer ba-after"><img src="assets/after.jpg" alt="Graded frame"></div>
+             <div class="layer ba-before"><img src="assets/before.jpg" alt="Log frame"></div> -->
+        <div class="layer ba-after"></div>
+        <div class="layer ba-before"></div>
+        <div class="divider"></div>
+        <div class="handle">
+          <svg viewBox="-154 -154 308 308"><use href="#aperture"/></svg>
+        </div>
+        <span class="tagb tag-before" data-i18n="ba.before">Before</span>
+        <span class="tagb tag-after" data-i18n="ba.after">After</span>
+      </div>
+      <p class="ba-note" data-i18n="ba.note">Sample gradient frames — real before/after stills land here with the next reel drop.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  FEATURED — Editor's Pick                                      -->
+<!-- ============================================================= -->
+<section id="featured">
+  <div class="wrap">
+    <div class="featured-grid">
+      <div class="featured-info reveal">
+        <div class="featured-badge"><span class="pill" data-i18n="feat.badge">Editor’s Pick</span> <span data-i18n="feat.month">July 2026</span></div>
+        <h2><span data-i18n="feat.t1">The Northern Lights</span> <span class="accent" data-i18n="feat.t2">Cut</span></h2>
+        <p data-i18n="feat.p">A full documentary edit shot on location — graded for the cold blues of the aurora, with restored field audio and AI-assisted stabilisation. This is the kind of end-to-end post-production we love most.</p>
+        <div class="featured-stats">
+          <div class="fs"><div class="n">12:40</div><div class="l" data-i18n="feat.fs1">Runtime</div></div>
+          <div class="fs"><div class="n" data-i18n="feat.fs2n">Lead</div><div class="l" data-i18n="feat.fs2">Editor &amp; Colourist</div></div>
+          <div class="fs"><div class="n">Resolve</div><div class="l" data-i18n="feat.fs3">Toolchain</div></div>
+          <div class="fs"><div class="n">2026</div><div class="l" data-i18n="feat.fs4">Year</div></div>
+        </div>
+        <a href="#contact" class="btn btn-gold"><i class="fa-solid fa-play"></i> <span data-i18n="feat.btn">Watch the Full Edit</span></a>
+      </div>
+
+      <div class="featured-media reveal">
+        <!-- INSERT VIDEO: Featured / Editor's Pick.
+             Replace this .video-ph div with your Vimeo iframe:
+             <div style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid #222a4b">
+               <iframe src="https://player.vimeo.com/video/VIDEO_ID?title=0&byline=0&portrait=0&color=e3b04a"
+                       style="position:absolute;inset:0;width:100%;height:100%;border:0"
+                       allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+             </div> -->
+        <div class="video-ph featured-video">
+          <span class="badge" data-i18n="feat.badge2">Featured</span>
+          <div class="play"><i class="fa-solid fa-play"></i></div>
+          <div class="meta">
+            <div><div class="cat" data-i18n="feat.cat">Documentary Edit</div><div class="ttl" data-i18n="feat.ttl">The Northern Lights Cut</div></div>
+            <div class="tc">12:40</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  PORTFOLIO / REELS — The Work                                  -->
+<!-- ============================================================= -->
+<section id="work" class="band">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <span class="eyebrow" data-i18n="work.eyebrow">The Work</span>
+      <h2 class="section-title"><span data-i18n="work.t1">Selected</span> <span class="accent" data-i18n="work.t2">Reels &amp; Cuts</span></h2>
+      <p class="sub" data-i18n="work.sub">A cross-section of the rooms we work in. Full reels are being uploaded — get in touch for a private screening link.</p>
+    </div>
+
+    <div class="tabs reveal" id="tabs">
+      <span class="tab active" data-filter="all" data-i18n="work.tab1">All</span>
+      <span class="tab" data-filter="grading" data-i18n="work.tab2">Colour Grading</span>
+      <span class="tab" data-filter="correction" data-i18n="work.tab3">Correction</span>
+      <span class="tab" data-filter="audio" data-i18n="work.tab4">Audio</span>
+      <span class="tab" data-filter="ai" data-i18n="work.tab5">AI Editing</span>
+    </div>
+
+    <div class="reels-grid" id="reelsGrid">
+      <!-- INSERT VIDEO: Colour Grading Reel — replace tile with Vimeo/YouTube iframe -->
+      <div class="video-ph reveal" data-cat="grading">
+        <span class="badge">Reel</span><div class="play"><i class="fa-solid fa-play"></i></div>
+        <div class="meta"><div><div class="cat" data-i18n="work.v1c">Colour Grading</div><div class="ttl" data-i18n="work.v1t">Cinematic Grading Reel</div></div><div class="tc">02:14</div></div>
+      </div>
+      <!-- INSERT VIDEO: Colour Correction Before/After -->
+      <div class="video-ph reveal" data-cat="correction">
+        <span class="badge" data-i18n="work.b2">Before / After</span><div class="play"><i class="fa-solid fa-play"></i></div>
+        <div class="meta"><div><div class="cat" data-i18n="work.v2c">Colour Correction</div><div class="ttl" data-i18n="work.v2t">Match &amp; Balance Breakdown</div></div><div class="tc">01:48</div></div>
+      </div>
+      <!-- INSERT VIDEO: Audio Restoration Demo -->
+      <div class="video-ph reveal" data-cat="audio">
+        <span class="badge" data-i18n="work.b3">Demo</span><div class="play"><i class="fa-solid fa-play"></i></div>
+        <div class="meta"><div><div class="cat" data-i18n="work.v3c">Audio Restoration</div><div class="ttl" data-i18n="work.v3t">Noise Removal &amp; Dialogue Repair</div></div><div class="tc">03:02</div></div>
+      </div>
+      <!-- INSERT VIDEO: AI Editing Showcase -->
+      <div class="video-ph reveal" data-cat="ai">
+        <span class="badge" data-i18n="work.b4">Showcase</span><div class="play"><i class="fa-solid fa-play"></i></div>
+        <div class="meta"><div><div class="cat" data-i18n="work.v4c">AI-Powered Editing</div><div class="ttl" data-i18n="work.v4t">AI Workflow Walkthrough</div></div><div class="tc">04:30</div></div>
+      </div>
+      <!-- INSERT VIDEO: Full Documentary -->
+      <div class="video-ph reveal" data-cat="grading">
+        <span class="badge" data-i18n="work.b5">Documentary</span><div class="play"><i class="fa-solid fa-play"></i></div>
+        <div class="meta"><div><div class="cat" data-i18n="work.v5c">Long-Form</div><div class="ttl" data-i18n="work.v5t">Full Documentary Edit</div></div><div class="tc">24:00</div></div>
+      </div>
+      <!-- INSERT VIDEO: Short-Form Social Reel -->
+      <div class="video-ph reveal" data-cat="ai">
+        <span class="badge" data-i18n="work.b6">Reel</span><div class="play"><i class="fa-solid fa-play"></i></div>
+        <div class="meta"><div><div class="cat" data-i18n="work.v6c">Short-Form</div><div class="ttl" data-i18n="work.v6t">Social Edit Compilation</div></div><div class="tc">00:58</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  TESTIMONIALS — Client Voices                                  -->
+<!-- ============================================================= -->
+<section id="voices">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <span class="eyebrow" data-i18n="testi.eyebrow">Client Voices</span>
+      <h2 class="section-title"><span data-i18n="testi.t1">Trusted by</span> <span class="accent" data-i18n="testi.t2">Storytellers</span></h2>
+    </div>
+
+    <!-- REPLACE the three placeholder testimonials with real client quotes -->
+    <div class="testi-grid">
+      <div class="testi reveal">
+        <span class="qm"><i class="fa-solid fa-quote-left"></i></span>
+        <div class="starrow"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p data-i18n="testi.q1">“The grade gave our documentary a look we’d only seen in theatrical releases. Nobody believed it was a two-person crew.”</p>
+        <div class="who">[ Client Name ]</div>
+        <div class="role" data-i18n="testi.r1">Documentary Director</div>
+      </div>
+      <div class="testi reveal">
+        <span class="qm"><i class="fa-solid fa-quote-left"></i></span>
+        <div class="starrow"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p data-i18n="testi.q2">“They rescued location audio we had written off completely. The mix came back broadcast-clean.”</p>
+        <div class="who">[ Client Name ]</div>
+        <div class="role" data-i18n="testi.r2">Producer</div>
+      </div>
+      <div class="testi reveal">
+        <span class="qm"><i class="fa-solid fa-quote-left"></i></span>
+        <div class="starrow"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <p data-i18n="testi.q3">“Half the turnaround time we were quoted elsewhere — with twice the polish.”</p>
+        <div class="who">[ Client Name ]</div>
+        <div class="role" data-i18n="testi.r3">Brand Manager</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  SERVICES                                                      -->
+<!-- ============================================================= -->
+<section id="services" class="band">
+  <div class="wrap">
+    <div class="head-center reveal">
+      <span class="eyebrow" data-i18n="srv.eyebrow">The Offer</span>
+      <h2 class="section-title"><span data-i18n="srv.t1">How We</span> <span class="accent" data-i18n="srv.t2">Work Together</span></h2>
+      <p class="sub" data-i18n="srv.sub">Flexible engagements — from a single grade to full end-to-end post-production for your channel or brand.</p>
+    </div>
+
+    <div class="services">
+      <a href="#contact" class="srv reveal"><div class="num">I</div>
+        <div class="info"><h3 data-i18n="srv.s1h">Full Edit &amp; Post-Production</h3><p data-i18n="srv.s1p">End-to-end editing: assembly, pacing, colour, sound, graphics and final delivery in every format you need.</p></div>
+        <div class="go"><i class="fa-solid fa-arrow-right"></i></div></a>
+      <a href="#contact" class="srv reveal"><div class="num">II</div>
+        <div class="info"><h3 data-i18n="srv.s2h">Colour Grading &amp; Correction</h3><p data-i18n="srv.s2p">Shot-matching, look development and a cinematic grade tailored to your project’s mood and platform.</p></div>
+        <div class="go"><i class="fa-solid fa-arrow-right"></i></div></a>
+      <a href="#contact" class="srv reveal"><div class="num">III</div>
+        <div class="info"><h3 data-i18n="srv.s3h">Audio Restoration &amp; Mix</h3><p data-i18n="srv.s3p">Noise reduction, dialogue cleanup, levelling and a balanced mix that sounds great on every device.</p></div>
+        <div class="go"><i class="fa-solid fa-arrow-right"></i></div></a>
+      <a href="#contact" class="srv reveal"><div class="num">IV</div>
+        <div class="info"><h3 data-i18n="srv.s4h">AI-Accelerated Workflows</h3><p data-i18n="srv.s4p">Transcription, auto-captions, smart reframing and rapid turnaround using modern AI tooling.</p></div>
+        <div class="go"><i class="fa-solid fa-arrow-right"></i></div></a>
+      <a href="#contact" class="srv reveal"><div class="num">V</div>
+        <div class="info"><h3 data-i18n="srv.s5h">Channel &amp; Retainer Support</h3><p data-i18n="srv.s5p">Ongoing editing for creators — consistent weekly output, thumbnails and a look that defines your brand.</p></div>
+        <div class="go"><i class="fa-solid fa-arrow-right"></i></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  CONTACT                                                       -->
+<!-- ============================================================= -->
+<section id="contact">
+  <div class="wrap contact">
+    <div class="reveal">
+      <svg class="mark-lg" viewBox="-154 -154 308 308"><use href="#aperture"/></svg>
+      <span class="eyebrow" style="justify-content:center" data-i18n="ct.eyebrow">Get in Touch</span>
+      <h2><span data-i18n="ct.t1">Start a</span> <span class="accent" data-i18n="ct.t2">Project</span></h2>
+      <p class="sub" data-i18n="ct.sub">Have footage, a rough cut, or just an idea? Send a brief and we’ll reply within 24 hours. No obligation — just a conversation about your project.</p>
+    </div>
+
+    <!-- To receive messages: create a free form at https://formspree.io,
+         then replace YOUR_FORM_ID below with your real ID. Until then the
+         "send" button opens a pre-filled email instead — nothing is lost. -->
+    <form class="form reveal" id="formCard" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <div class="field"><label for="name" data-i18n="ct.fname">Your Name</label><input id="name" name="name" type="text" data-i18n-ph="ct.phname" placeholder="Jane Doe"></div>
+      <div class="field"><label for="email" data-i18n="ct.femail">Email</label><input id="email" name="email" type="email" data-i18n-ph="ct.phemail" placeholder="jane@studio.com"></div>
+      <div class="field"><label for="msg" data-i18n="ct.fmsg">Project Brief</label><textarea id="msg" name="message" rows="5" data-i18n-ph="ct.phmsg" placeholder="Tell us about your project, timeline and budget..."></textarea></div>
+      <button type="submit" class="btn btn-gold" id="sendBtn"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="ct.send">Send Message</span></button>
+      <p class="form-err" id="formErr" data-i18n="ct.err">Please fill in every field with a valid email address.</p>
+    </form>
+
+    <div class="success" id="success">
+      <div class="em">🌠</div>
+      <h3 data-i18n="ct.okh">Message Received!</h3>
+      <p data-i18n="ct.okp">Thanks for reaching out — we’ll be in touch within 24 hours. Let’s make something worth watching.</p>
+    </div>
+
+    <div class="contact-methods reveal">
+      <a href="mailto:visioncraftaiworks@gmail.com"><i class="fa-solid fa-envelope"></i> visioncraftaiworks@gmail.com</a>
+      <a href="tel:+48509082359"><i class="fa-solid fa-phone"></i> +48 509 082 359</a>
+      <a href="#"><i class="fa-solid fa-location-dot"></i> <span data-i18n="ct.loc">Poland &bull; Remote worldwide</span></a>
+      <a href="https://www.youtube.com/@travelandshield" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> @travelandshield</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!--  FOOTER                                                        -->
+<!-- ============================================================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <a href="#hero"><img src="assets/VisionCraftAI_Stacked_gold.png" alt="VisionCraft AI" /></a>
+      <p class="tagline" data-i18n="ft.tag">Crafting stories from raw footage — one frame at a time.</p>
+      <p class="resolve-note"><span data-i18n="ft.note">All work graded and mixed in</span> <b>DaVinci Resolve Studio</b></p>
+      <div class="foot-links">
+        <a href="#about" data-i18n="nav.about">The Studio</a><a href="#skills" data-i18n="nav.craft">The Craft</a><a href="#pipeline" data-i18n="nav.pipeline">Pipeline</a>
+        <a href="#work" data-i18n="nav.work">The Work</a><a href="#services" data-i18n="nav.services">Services</a><a href="#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="socials">
+        <a href="https://www.youtube.com/@travelandshield" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="mailto:visioncraftaiworks@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+        <a href="tel:+48509082359" aria-label="Phone"><i class="fa-solid fa-phone"></i></a>
+        <a href="#" aria-label="Vimeo"><i class="fa-brands fa-vimeo-v"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+      <div class="copy" data-i18n="ft.copy">© 2026 VisionCraft AI · Cinematic post-production for storytellers everywhere</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Modal — reserved video slot -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button class="x" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <svg class="ap" viewBox="-154 -154 308 308"><use href="#aperture"/></svg>
+    <h3 id="modalTitle" data-i18n="md.h">This slot is reserved</h3>
+    <p data-i18n="md.p">The reel for this tile is being uploaded. Get in touch and we’ll send you a private screening link today.</p>
+    <a href="#contact" class="btn btn-gold" id="modalCta"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="md.btn">Request a Screening</span></a>
+  </div>
+</div>
+
+<script>
+/* ============================================================= */
+/*  I18N — EN / FR / DE / PL                                      */
+/* ============================================================= */
+const I18N = {
+en:{
+  "nav.about":"The Studio","nav.craft":"The Craft","nav.pipeline":"Pipeline","nav.work":"The Work","nav.services":"Services","nav.contact":"Contact","nav.cta":"Start a Project",
+  "hero.eyebrow":"Cinematic Post-Production Studio","hero.t1":"Where Footage","hero.t2":"Comes Alive",
+  "hero.lede":"Cinematic colour, restored sound and AI-accelerated editing — crafted frame by frame in DaVinci Resolve Studio for documentaries, brands and creators who refuse to look ordinary.",
+  "hero.cta1":"View Our Work","hero.cta2":"Start a Project","hero.badge1":"Powered by","hero.scroll":"Scroll",
+  "ticker.1":"Available for projects","ticker.2":"Colour Grading","ticker.3":"Audio Restoration","ticker.4":"AI-Powered Editing","ticker.5":"Now booking 2026","ticker.6":"Documentary & Brand Films",
+  "about.eyebrow":"The Studio","about.t1":"Post-Production with","about.t2":"Purpose","about.ph":"Studio photo coming soon",
+  "about.quote":"“Every frame is a decision. We make the ones the audience feels but never notices.”",
+  "about.p1":"VisionCraft AI is a post-production studio that lives in the details — the colour that sets a mood, dialogue cleaned until it disappears into clarity, the cut that keeps a viewer leaning in.",
+  "about.p2":"From short-form social to long-form documentary, we pair traditional craft with modern AI tooling inside DaVinci Resolve Studio — work that’s faster to make and impossible to scroll past.",
+  "about.btn":"View Showreel","about.st1":"Years of Craft","about.st2":"Projects Delivered","about.st3":"Delivery Languages","about.st4":"First Response",
+  "about.bq":"“Great editing is invisible. You don’t see the work — you just can’t look away.”",
+  "craft.eyebrow":"The Craft","craft.t1":"What We Bring to","craft.t2":"the Cut",
+  "craft.sub":"A focused toolkit built around image, sound and intelligent automation — every discipline below is part of the standard delivery.",
+  "craft.c1t":"The Foundation","craft.c1h":"Colour Correction","craft.c1p":"Balancing exposure, white balance and contrast so every shot matches and looks the way it was meant to be seen.",
+  "craft.c2t":"The Mood","craft.c2h":"Colour Grading","craft.c2p":"Crafting a cinematic look and emotional tone — from teal-and-orange blockbuster to soft documentary realism.",
+  "craft.c3t":"The Clarity","craft.c3h":"Audio Restoration","craft.c3p":"Removing noise, hum and clipping; rescuing damaged dialogue and delivering a clean, broadcast-ready mix in Fairlight.",
+  "craft.c4t":"The Edge","craft.c4h":"AI-Powered Editing","craft.c4p":"Leveraging AI for transcription, auto-cuts, smart reframing, upscaling and rapid rough-cut generation.",
+  "craft.c5t":"The Story","craft.c5h":"Editing & Pacing","craft.c5p":"Pacing, rhythm and narrative structure — assembling footage into a cut that holds attention to the last frame.",
+  "craft.c6t":"The Polish","craft.c6h":"Motion & VFX","craft.c6p":"Titles, lower-thirds, clean-ups and subtle Fusion compositing that elevates the final result without distracting from it.",
+  "pipe.eyebrow":"The Pipeline","pipe.t1":"One Suite.","pipe.t2":"Five Rooms.",
+  "pipe.sub":"Every project moves through the complete DaVinci Resolve Studio pipeline under one roof — no round-tripping, no generational loss.",
+  "pipe.p1":"Structure, rhythm and pacing — the story is found on the timeline.",
+  "pipe.p2":"Correction and grading: a look that serves the story, matched shot to shot.",
+  "pipe.p3":"Dialogue rescue, sound design and a broadcast-ready mix.",
+  "pipe.p4":"Titles, clean-ups, compositing and subtle VFX that never distract.",
+  "pipe.p5":"Colour-managed masters for cinema, broadcast, web and social.",
+  "pipe.note1":"Graded, mixed and mastered end-to-end in","pipe.note2":"the same toolchain trusted by Hollywood colour houses.",
+  "ba.eyebrow":"The Proof","ba.t1":"The Grade Changes","ba.t2":"Everything",
+  "ba.sub":"Drag the handle to compare a flat camera log with the final cinematic grade.",
+  "ba.before":"Before","ba.after":"After","ba.note":"Sample gradient frames — real before/after stills land here with the next reel drop.",
+  "feat.badge":"Editor’s Pick","feat.month":"July 2026","feat.t1":"The Northern Lights","feat.t2":"Cut",
+  "feat.p":"A full documentary edit shot on location — graded for the cold blues of the aurora, with restored field audio and AI-assisted stabilisation. This is the kind of end-to-end post-production we love most.",
+  "feat.fs1":"Runtime","feat.fs2n":"Lead","feat.fs2":"Editor & Colourist","feat.fs3":"Toolchain","feat.fs4":"Year","feat.btn":"Watch the Full Edit","feat.badge2":"Featured","feat.cat":"Documentary Edit","feat.ttl":"The Northern Lights Cut",
+  "work.eyebrow":"The Work","work.t1":"Selected","work.t2":"Reels & Cuts",
+  "work.sub":"A cross-section of the rooms we work in. Full reels are being uploaded — get in touch for a private screening link.",
+  "work.tab1":"All","work.tab2":"Colour Grading","work.tab3":"Correction","work.tab4":"Audio","work.tab5":"AI Editing",
+  "work.b2":"Before / After","work.b3":"Demo","work.b4":"Showcase","work.b5":"Documentary","work.b6":"Reel",
+  "work.v1c":"Colour Grading","work.v1t":"Cinematic Grading Reel","work.v2c":"Colour Correction","work.v2t":"Match & Balance Breakdown",
+  "work.v3c":"Audio Restoration","work.v3t":"Noise Removal & Dialogue Repair","work.v4c":"AI-Powered Editing","work.v4t":"AI Workflow Walkthrough",
+  "work.v5c":"Long-Form","work.v5t":"Full Documentary Edit","work.v6c":"Short-Form","work.v6t":"Social Edit Compilation",
+  "testi.eyebrow":"Client Voices","testi.t1":"Trusted by","testi.t2":"Storytellers",
+  "testi.q1":"“The grade gave our documentary a look we’d only seen in theatrical releases. Nobody believed it was a two-person crew.”","testi.r1":"Documentary Director",
+  "testi.q2":"“They rescued location audio we had written off completely. The mix came back broadcast-clean.”","testi.r2":"Producer",
+  "testi.q3":"“Half the turnaround time we were quoted elsewhere — with twice the polish.”","testi.r3":"Brand Manager",
+  "srv.eyebrow":"The Offer","srv.t1":"How We","srv.t2":"Work Together",
+  "srv.sub":"Flexible engagements — from a single grade to full end-to-end post-production for your channel or brand.",
+  "srv.s1h":"Full Edit & Post-Production","srv.s1p":"End-to-end editing: assembly, pacing, colour, sound, graphics and final delivery in every format you need.",
+  "srv.s2h":"Colour Grading & Correction","srv.s2p":"Shot-matching, look development and a cinematic grade tailored to your project’s mood and platform.",
+  "srv.s3h":"Audio Restoration & Mix","srv.s3p":"Noise reduction, dialogue cleanup, levelling and a balanced mix that sounds great on every device.",
+  "srv.s4h":"AI-Accelerated Workflows","srv.s4p":"Transcription, auto-captions, smart reframing and rapid turnaround using modern AI tooling.",
+  "srv.s5h":"Channel & Retainer Support","srv.s5p":"Ongoing editing for creators — consistent weekly output, thumbnails and a look that defines your brand.",
+  "ct.eyebrow":"Get in Touch","ct.t1":"Start a","ct.t2":"Project",
+  "ct.sub":"Have footage, a rough cut, or just an idea? Send a brief and we’ll reply within 24 hours. No obligation — just a conversation about your project.",
+  "ct.fname":"Your Name","ct.femail":"Email","ct.fmsg":"Project Brief","ct.phname":"Jane Doe","ct.phemail":"jane@studio.com",
+  "ct.phmsg":"Tell us about your project, timeline and budget...","ct.send":"Send Message",
+  "ct.err":"Please fill in every field with a valid email address.",
+  "ct.okh":"Message Received!","ct.okp":"Thanks for reaching out — we’ll be in touch within 24 hours. Let’s make something worth watching.",
+  "ct.loc":"Poland • Remote worldwide",
+  "ft.tag":"Crafting stories from raw footage — one frame at a time.","ft.note":"All work graded and mixed in",
+  "ft.copy":"© 2026 VisionCraft AI · Cinematic post-production for storytellers everywhere",
+  "md.h":"This slot is reserved","md.p":"The reel for this tile is being uploaded. Get in touch and we’ll send you a private screening link today.","md.btn":"Request a Screening"
+},
+fr:{
+  "nav.about":"Le Studio","nav.craft":"Le Savoir-Faire","nav.pipeline":"Pipeline","nav.work":"Réalisations","nav.services":"Services","nav.contact":"Contact","nav.cta":"Lancer un projet",
+  "hero.eyebrow":"Studio de post-production cinématographique","hero.t1":"Là où l’image","hero.t2":"prend vie",
+  "hero.lede":"Étalonnage cinématographique, son restauré et montage accéléré par l’IA — travaillés image par image dans DaVinci Resolve Studio, pour les documentaires, les marques et les créateurs qui refusent l’ordinaire.",
+  "hero.cta1":"Voir nos réalisations","hero.cta2":"Lancer un projet","hero.badge1":"Propulsé par","hero.scroll":"Défiler",
+  "ticker.1":"Disponibles pour vos projets","ticker.2":"Étalonnage","ticker.3":"Restauration audio","ticker.4":"Montage assisté par IA","ticker.5":"Réservations 2026 ouvertes","ticker.6":"Documentaires & films de marque",
+  "about.eyebrow":"Le Studio","about.t1":"La post-production avec","about.t2":"une intention","about.ph":"Photo du studio à venir",
+  "about.quote":"« Chaque image est une décision. Nous prenons celles que le public ressent sans jamais les remarquer. »",
+  "about.p1":"VisionCraft AI est un studio de post-production qui vit dans les détails — la couleur qui installe une ambiance, un dialogue nettoyé jusqu’à la transparence, la coupe qui tient le spectateur en haleine.",
+  "about.p2":"Du format court pour les réseaux au documentaire long, nous marions savoir-faire traditionnel et outils d’IA modernes dans DaVinci Resolve Studio — un travail plus rapide à produire et impossible à ignorer.",
+  "about.btn":"Voir le showreel","about.st1":"Années de métier","about.st2":"Projets livrés","about.st3":"Langues de livraison","about.st4":"Première réponse",
+  "about.bq":"« Un grand montage est invisible. On ne voit pas le travail — on ne peut simplement plus détourner le regard. »",
+  "craft.eyebrow":"Le Savoir-Faire","craft.t1":"Ce que nous apportons","craft.t2":"au montage",
+  "craft.sub":"Une boîte à outils centrée sur l’image, le son et l’automatisation intelligente — chaque discipline ci-dessous fait partie de la livraison standard.",
+  "craft.c1t":"La Base","craft.c1h":"Correction colorimétrique","craft.c1p":"Équilibrer l’exposition, la balance des blancs et le contraste pour que chaque plan se raccorde et paraisse tel qu’il devait être vu.",
+  "craft.c2t":"L’Ambiance","craft.c2h":"Étalonnage","craft.c2p":"Créer un look cinématographique et une tonalité émotionnelle — du blockbuster teal & orange au réalisme documentaire.",
+  "craft.c3t":"La Clarté","craft.c3h":"Restauration audio","craft.c3p":"Suppression du bruit, du ronflement et de l’écrêtage ; dialogues sauvés et mixage propre, prêt pour la diffusion, dans Fairlight.",
+  "craft.c4t":"L’Avantage","craft.c4h":"Montage assisté par IA","craft.c4p":"L’IA au service de la transcription, des coupes automatiques, du recadrage intelligent, de l’upscaling et des ours rapides.",
+  "craft.c5t":"L’Histoire","craft.c5h":"Montage & Rythme","craft.c5p":"Rythme, tempo et structure narrative — assembler les rushes en un montage qui retient l’attention jusqu’à la dernière image.",
+  "craft.c6t":"La Finition","craft.c6h":"Motion & VFX","craft.c6p":"Titres, synthés, nettoyages et compositing Fusion subtil qui élève le résultat final sans jamais distraire.",
+  "pipe.eyebrow":"Le Pipeline","pipe.t1":"Une suite.","pipe.t2":"Cinq salles.",
+  "pipe.sub":"Chaque projet traverse le pipeline complet de DaVinci Resolve Studio sous un même toit — sans allers-retours, sans perte de génération.",
+  "pipe.p1":"Structure, rythme et tempo — l’histoire se trouve sur la timeline.",
+  "pipe.p2":"Correction et étalonnage : un look au service de l’histoire, raccordé plan par plan.",
+  "pipe.p3":"Sauvetage des dialogues, sound design et mixage prêt pour la diffusion.",
+  "pipe.p4":"Titres, nettoyages, compositing et VFX subtils qui ne distraient jamais.",
+  "pipe.p5":"Masters gérés en couleur pour le cinéma, la diffusion, le web et les réseaux.",
+  "pipe.note1":"Étalonné, mixé et masterisé de bout en bout dans","pipe.note2":"la même chaîne d’outils que les grands studios d’étalonnage hollywoodiens.",
+  "ba.eyebrow":"La Preuve","ba.t1":"L’étalonnage change","ba.t2":"tout",
+  "ba.sub":"Faites glisser la poignée pour comparer un log caméra plat au rendu cinématographique final.",
+  "ba.before":"Avant","ba.after":"Après","ba.note":"Images d’exemple — les vraies comparaisons avant/après arrivent avec le prochain showreel.",
+  "feat.badge":"Choix du monteur","feat.month":"Juillet 2026","feat.t1":"The Northern Lights","feat.t2":"Cut",
+  "feat.p":"Un montage documentaire complet tourné sur place — étalonné pour les bleus froids de l’aurore, avec un son de terrain restauré et une stabilisation assistée par IA. C’est la post-production de bout en bout que nous aimons le plus.",
+  "feat.fs1":"Durée","feat.fs2n":"Chef","feat.fs2":"Monteur & Étalonneur","feat.fs3":"Outils","feat.fs4":"Année","feat.btn":"Voir le montage complet","feat.badge2":"À la une","feat.cat":"Montage documentaire","feat.ttl":"The Northern Lights Cut",
+  "work.eyebrow":"Réalisations","work.t1":"Sélection de","work.t2":"reels & montages",
+  "work.sub":"Un aperçu des salles dans lesquelles nous travaillons. Les reels complets arrivent — contactez-nous pour un lien de visionnage privé.",
+  "work.tab1":"Tout","work.tab2":"Étalonnage","work.tab3":"Correction","work.tab4":"Audio","work.tab5":"Montage IA",
+  "work.b2":"Avant / Après","work.b3":"Démo","work.b4":"Vitrine","work.b5":"Documentaire","work.b6":"Reel",
+  "work.v1c":"Étalonnage","work.v1t":"Reel d’étalonnage cinéma","work.v2c":"Correction colorimétrique","work.v2t":"Raccord & équilibrage",
+  "work.v3c":"Restauration audio","work.v3t":"Débruitage & réparation de dialogues","work.v4c":"Montage assisté par IA","work.v4t":"Workflow IA en détail",
+  "work.v5c":"Format long","work.v5t":"Documentaire complet","work.v6c":"Format court","work.v6t":"Compilation réseaux sociaux",
+  "testi.eyebrow":"Voix de clients","testi.t1":"La confiance des","testi.t2":"conteurs",
+  "testi.q1":"« L’étalonnage a donné à notre documentaire un rendu que nous n’avions vu qu’en salle. Personne ne croyait à une équipe de deux personnes. »","testi.r1":"Réalisateur documentaire",
+  "testi.q2":"« Ils ont sauvé un son de tournage que nous avions complètement abandonné. Le mixage est revenu impeccable, prêt à diffuser. »","testi.r2":"Productrice",
+  "testi.q3":"« La moitié du délai annoncé ailleurs — avec deux fois plus de finition. »","testi.r3":"Responsable de marque",
+  "srv.eyebrow":"L’Offre","srv.t1":"Comment nous","srv.t2":"travaillons ensemble",
+  "srv.sub":"Des collaborations flexibles — d’un simple étalonnage à la post-production complète de votre chaîne ou de votre marque.",
+  "srv.s1h":"Montage & post-production complets","srv.s1p":"Montage de bout en bout : assemblage, rythme, couleur, son, graphismes et livraison finale dans tous les formats nécessaires.",
+  "srv.s2h":"Étalonnage & correction","srv.s2p":"Raccord de plans, développement de look et étalonnage cinématographique adapté à l’ambiance et à la plateforme de votre projet.",
+  "srv.s3h":"Restauration audio & mixage","srv.s3p":"Réduction de bruit, nettoyage des dialogues, égalisation et mixage équilibré qui sonne bien sur tous les appareils.",
+  "srv.s4h":"Workflows accélérés par l’IA","srv.s4p":"Transcription, sous-titres automatiques, recadrage intelligent et délais raccourcis grâce aux outils d’IA modernes.",
+  "srv.s5h":"Accompagnement de chaîne","srv.s5p":"Montage continu pour créateurs — production hebdomadaire régulière, miniatures et une identité visuelle qui définit votre marque.",
+  "ct.eyebrow":"Contact","ct.t1":"Lancez un","ct.t2":"projet",
+  "ct.sub":"Des rushes, un premier montage ou juste une idée ? Envoyez un brief et nous répondrons sous 24 heures. Sans engagement — juste une conversation sur votre projet.",
+  "ct.fname":"Votre nom","ct.femail":"E-mail","ct.fmsg":"Brief du projet","ct.phname":"Jeanne Dupont","ct.phemail":"jeanne@studio.com",
+  "ct.phmsg":"Parlez-nous de votre projet, de votre calendrier et de votre budget...","ct.send":"Envoyer le message",
+  "ct.err":"Merci de remplir tous les champs avec une adresse e-mail valide.",
+  "ct.okh":"Message reçu !","ct.okp":"Merci de nous avoir contactés — nous revenons vers vous sous 24 heures. Créons quelque chose qui mérite d’être regardé.",
+  "ct.loc":"Pologne • À distance dans le monde entier",
+  "ft.tag":"Des histoires façonnées à partir de rushes bruts — image par image.","ft.note":"Tout est étalonné et mixé dans",
+  "ft.copy":"© 2026 VisionCraft AI · Post-production cinématographique pour conteurs du monde entier",
+  "md.h":"Cet emplacement est réservé","md.p":"Le reel de cette vignette est en cours de mise en ligne. Contactez-nous et nous vous enverrons un lien de visionnage privé dès aujourd’hui.","md.btn":"Demander un visionnage"
+},
+de:{
+  "nav.about":"Das Studio","nav.craft":"Das Handwerk","nav.pipeline":"Pipeline","nav.work":"Arbeiten","nav.services":"Leistungen","nav.contact":"Kontakt","nav.cta":"Projekt starten",
+  "hero.eyebrow":"Studio für cinematische Postproduktion","hero.t1":"Wo Material","hero.t2":"lebendig wird",
+  "hero.lede":"Cinematisches Color Grading, restaurierter Ton und KI-beschleunigter Schnitt — Bild für Bild in DaVinci Resolve Studio gefertigt, für Dokumentationen, Marken und Creator, die nicht gewöhnlich aussehen wollen.",
+  "hero.cta1":"Unsere Arbeiten","hero.cta2":"Projekt starten","hero.badge1":"Powered by","hero.scroll":"Scrollen",
+  "ticker.1":"Verfügbar für Projekte","ticker.2":"Color Grading","ticker.3":"Audio-Restaurierung","ticker.4":"KI-gestützter Schnitt","ticker.5":"Buchungen für 2026 offen","ticker.6":"Dokumentar- & Markenfilme",
+  "about.eyebrow":"Das Studio","about.t1":"Postproduktion mit","about.t2":"Haltung","about.ph":"Studiofoto folgt in Kürze",
+  "about.quote":"„Jedes Bild ist eine Entscheidung. Wir treffen jene, die das Publikum spürt, aber nie bemerkt.“",
+  "about.p1":"VisionCraft AI ist ein Postproduktionsstudio, das in den Details lebt — die Farbe, die eine Stimmung setzt, Dialoge, die bis zur völligen Klarheit gereinigt werden, der Schnitt, der Zuschauer fesselt.",
+  "about.p2":"Von Short-Form-Social bis zur langen Dokumentation verbinden wir traditionelles Handwerk mit modernen KI-Tools in DaVinci Resolve Studio — Arbeiten, die schneller entstehen und an denen niemand vorbeiscrollt.",
+  "about.btn":"Showreel ansehen","about.st1":"Jahre Handwerk","about.st2":"Gelieferte Projekte","about.st3":"Liefersprachen","about.st4":"Erste Antwort",
+  "about.bq":"„Großartiger Schnitt ist unsichtbar. Man sieht die Arbeit nicht — man kann nur nicht wegsehen.“",
+  "craft.eyebrow":"Das Handwerk","craft.t1":"Was wir in den","craft.t2":"Schnitt einbringen",
+  "craft.sub":"Ein fokussiertes Toolkit rund um Bild, Ton und intelligente Automatisierung — jede Disziplin unten gehört zur Standardlieferung.",
+  "craft.c1t":"Das Fundament","craft.c1h":"Farbkorrektur","craft.c1p":"Belichtung, Weißabgleich und Kontrast im Gleichgewicht, damit jede Einstellung passt und so aussieht, wie sie gesehen werden sollte.",
+  "craft.c2t":"Die Stimmung","craft.c2h":"Color Grading","craft.c2p":"Ein cinematischer Look und emotionaler Ton — vom Teal-and-Orange-Blockbuster bis zum weichen dokumentarischen Realismus.",
+  "craft.c3t":"Die Klarheit","craft.c3h":"Audio-Restaurierung","craft.c3p":"Rauschen, Brummen und Clipping entfernen; beschädigte Dialoge retten und in Fairlight einen sauberen, sendefertigen Mix liefern.",
+  "craft.c4t":"Der Vorsprung","craft.c4h":"KI-gestützter Schnitt","craft.c4p":"KI für Transkription, Auto-Cuts, Smart Reframing, Upscaling und schnelle Rohschnitte.",
+  "craft.c5t":"Die Geschichte","craft.c5h":"Schnitt & Tempo","craft.c5p":"Tempo, Rhythmus und Erzählstruktur — Material zu einem Schnitt montiert, der bis zum letzten Bild fesselt.",
+  "craft.c6t":"Der Feinschliff","craft.c6h":"Motion & VFX","craft.c6p":"Titel, Bauchbinden, Clean-ups und dezentes Fusion-Compositing, das das Ergebnis veredelt, ohne abzulenken.",
+  "pipe.eyebrow":"Die Pipeline","pipe.t1":"Eine Suite.","pipe.t2":"Fünf Räume.",
+  "pipe.sub":"Jedes Projekt durchläuft die komplette DaVinci-Resolve-Studio-Pipeline unter einem Dach — kein Hin und Her, kein Generationsverlust.",
+  "pipe.p1":"Struktur, Rhythmus und Tempo — die Geschichte entsteht auf der Timeline.",
+  "pipe.p2":"Korrektur und Grading: ein Look im Dienst der Geschichte, Einstellung für Einstellung angeglichen.",
+  "pipe.p3":"Dialogrettung, Sounddesign und ein sendefertiger Mix.",
+  "pipe.p4":"Titel, Clean-ups, Compositing und dezente VFX, die nie ablenken.",
+  "pipe.p5":"Farbmanagement-Master für Kino, Broadcast, Web und Social Media.",
+  "pipe.note1":"Von Anfang bis Ende gegradet, gemischt und gemastert in","pipe.note2":"derselben Toolchain, der Hollywoods Grading-Häuser vertrauen.",
+  "ba.eyebrow":"Der Beweis","ba.t1":"Das Grading ändert","ba.t2":"alles",
+  "ba.sub":"Ziehen Sie den Regler, um flaches Kamera-Log mit dem finalen cinematischen Grade zu vergleichen.",
+  "ba.before":"Vorher","ba.after":"Nachher","ba.note":"Beispielbilder — echte Vorher/Nachher-Frames folgen mit dem nächsten Reel.",
+  "feat.badge":"Editor’s Pick","feat.month":"Juli 2026","feat.t1":"The Northern Lights","feat.t2":"Cut",
+  "feat.p":"Ein kompletter Dokumentarschnitt vor Ort gedreht — gegradet für das kalte Blau der Aurora, mit restauriertem Field-Audio und KI-gestützter Stabilisierung. Genau diese End-to-End-Postproduktion lieben wir am meisten.",
+  "feat.fs1":"Laufzeit","feat.fs2n":"Lead","feat.fs2":"Editor & Colorist","feat.fs3":"Toolchain","feat.fs4":"Jahr","feat.btn":"Den ganzen Schnitt ansehen","feat.badge2":"Featured","feat.cat":"Dokumentarschnitt","feat.ttl":"The Northern Lights Cut",
+  "work.eyebrow":"Arbeiten","work.t1":"Ausgewählte","work.t2":"Reels & Schnitte",
+  "work.sub":"Ein Querschnitt der Räume, in denen wir arbeiten. Die vollständigen Reels werden gerade hochgeladen — melden Sie sich für einen privaten Screening-Link.",
+  "work.tab1":"Alle","work.tab2":"Color Grading","work.tab3":"Korrektur","work.tab4":"Audio","work.tab5":"KI-Schnitt",
+  "work.b2":"Vorher / Nachher","work.b3":"Demo","work.b4":"Showcase","work.b5":"Doku","work.b6":"Reel",
+  "work.v1c":"Color Grading","work.v1t":"Cinematic Grading Reel","work.v2c":"Farbkorrektur","work.v2t":"Match & Balance Breakdown",
+  "work.v3c":"Audio-Restaurierung","work.v3t":"Rauschentfernung & Dialogreparatur","work.v4c":"KI-gestützter Schnitt","work.v4t":"KI-Workflow im Detail",
+  "work.v5c":"Langform","work.v5t":"Kompletter Dokumentarfilm","work.v6c":"Kurzform","work.v6t":"Social-Media-Kompilation",
+  "testi.eyebrow":"Kundenstimmen","testi.t1":"Das Vertrauen der","testi.t2":"Geschichtenerzähler",
+  "testi.q1":"„Das Grading gab unserer Doku einen Look, den wir nur aus dem Kino kannten. Niemand glaubte, dass ein Zwei-Personen-Team dahintersteckt.“","testi.r1":"Dokumentarfilm-Regisseur",
+  "testi.q2":"„Sie haben Location-Ton gerettet, den wir komplett abgeschrieben hatten. Der Mix kam sendefertig zurück.“","testi.r2":"Produzentin",
+  "testi.q3":"„Die halbe Lieferzeit, die uns anderswo genannt wurde — mit doppelt so viel Feinschliff.“","testi.r3":"Brand Manager",
+  "srv.eyebrow":"Das Angebot","srv.t1":"Wie wir","srv.t2":"zusammenarbeiten",
+  "srv.sub":"Flexible Modelle — vom einzelnen Grade bis zur kompletten End-to-End-Postproduktion für Ihren Kanal oder Ihre Marke.",
+  "srv.s1h":"Kompletter Schnitt & Postproduktion","srv.s1p":"End-to-End-Schnitt: Assembly, Tempo, Farbe, Ton, Grafik und finale Lieferung in jedem benötigten Format.",
+  "srv.s2h":"Color Grading & Korrektur","srv.s2p":"Shot-Matching, Look-Entwicklung und ein cinematisches Grading, zugeschnitten auf Stimmung und Plattform Ihres Projekts.",
+  "srv.s3h":"Audio-Restaurierung & Mix","srv.s3p":"Rauschreduzierung, Dialogbereinigung, Pegelanpassung und ein ausgewogener Mix, der auf jedem Gerät gut klingt.",
+  "srv.s4h":"KI-beschleunigte Workflows","srv.s4p":"Transkription, Auto-Untertitel, Smart Reframing und schnelle Lieferung dank moderner KI-Tools.",
+  "srv.s5h":"Kanal- & Retainer-Betreuung","srv.s5p":"Laufender Schnitt für Creator — konstanter wöchentlicher Output, Thumbnails und ein Look, der Ihre Marke definiert.",
+  "ct.eyebrow":"Kontakt","ct.t1":"Starten Sie ein","ct.t2":"Projekt",
+  "ct.sub":"Sie haben Material, einen Rohschnitt oder nur eine Idee? Senden Sie ein Briefing und wir antworten innerhalb von 24 Stunden. Unverbindlich — nur ein Gespräch über Ihr Projekt.",
+  "ct.fname":"Ihr Name","ct.femail":"E-Mail","ct.fmsg":"Projekt-Briefing","ct.phname":"Max Mustermann","ct.phemail":"max@studio.de",
+  "ct.phmsg":"Erzählen Sie uns von Ihrem Projekt, Zeitplan und Budget...","ct.send":"Nachricht senden",
+  "ct.err":"Bitte füllen Sie alle Felder mit einer gültigen E-Mail-Adresse aus.",
+  "ct.okh":"Nachricht erhalten!","ct.okp":"Danke für Ihre Anfrage — wir melden uns innerhalb von 24 Stunden. Lassen Sie uns etwas Sehenswertes schaffen.",
+  "ct.loc":"Polen • Remote weltweit",
+  "ft.tag":"Geschichten aus Rohmaterial — Bild für Bild.","ft.note":"Alle Arbeiten gegradet und gemischt in",
+  "ft.copy":"© 2026 VisionCraft AI · Cinematische Postproduktion für Geschichtenerzähler weltweit",
+  "md.h":"Dieser Platz ist reserviert","md.p":"Das Reel für diese Kachel wird gerade hochgeladen. Melden Sie sich und wir senden Ihnen noch heute einen privaten Screening-Link.","md.btn":"Screening anfragen"
+},
+pl:{
+  "nav.about":"Studio","nav.craft":"Warsztat","nav.pipeline":"Pipeline","nav.work":"Realizacje","nav.services":"Usługi","nav.contact":"Kontakt","nav.cta":"Rozpocznij projekt",
+  "hero.eyebrow":"Studio postprodukcji filmowej","hero.t1":"Tu materiał","hero.t2":"ożywa",
+  "hero.lede":"Filmowy kolor, odrestaurowany dźwięk i montaż przyspieszony przez AI — dopracowane klatka po klatce w DaVinci Resolve Studio dla dokumentów, marek i twórców, którzy nie chcą wyglądać przeciętnie.",
+  "hero.cta1":"Zobacz realizacje","hero.cta2":"Rozpocznij projekt","hero.badge1":"Pracujemy w","hero.scroll":"Przewiń",
+  "ticker.1":"Przyjmujemy zlecenia","ticker.2":"Color grading","ticker.3":"Rekonstrukcja dźwięku","ticker.4":"Montaż wspierany AI","ticker.5":"Rezerwacje na 2026","ticker.6":"Filmy dokumentalne i brandowe",
+  "about.eyebrow":"Studio","about.t1":"Postprodukcja z","about.t2":"zamysłem","about.ph":"Zdjęcie studia wkrótce",
+  "about.quote":"„Każda klatka to decyzja. Podejmujemy te, które widz czuje, choć nigdy ich nie zauważa.”",
+  "about.p1":"VisionCraft AI to studio postprodukcji, które żyje detalami — kolorem budującym nastrój, dialogiem czyszczonym aż do pełnej klarowności, cięciem, które trzyma widza w napięciu.",
+  "about.p2":"Od krótkich form social media po pełnometrażowy dokument — łączymy tradycyjne rzemiosło z nowoczesnymi narzędziami AI w DaVinci Resolve Studio. Praca powstaje szybciej, a nie da się jej przescrollować.",
+  "about.btn":"Zobacz showreel","about.st1":"Lat rzemiosła","about.st2":"Zrealizowanych projektów","about.st3":"Języki realizacji","about.st4":"Pierwsza odpowiedź",
+  "about.bq":"„Świetny montaż jest niewidzialny. Nie widzisz pracy — po prostu nie możesz oderwać wzroku.”",
+  "craft.eyebrow":"Warsztat","craft.t1":"Co wnosimy do","craft.t2":"montażu",
+  "craft.sub":"Skoncentrowany zestaw narzędzi wokół obrazu, dźwięku i inteligentnej automatyzacji — każda z poniższych dziedzin to część standardowej realizacji.",
+  "craft.c1t":"Fundament","craft.c1h":"Korekcja barwna","craft.c1p":"Równoważenie ekspozycji, balansu bieli i kontrastu, aby każde ujęcie pasowało do siebie i wyglądało tak, jak powinno.",
+  "craft.c2t":"Nastrój","craft.c2h":"Color grading","craft.c2p":"Budowanie filmowego looku i emocjonalnego tonu — od kinowego teal & orange po miękki dokumentalny realizm.",
+  "craft.c3t":"Klarowność","craft.c3h":"Rekonstrukcja dźwięku","craft.c3p":"Usuwanie szumów, przydźwięków i przesterowań; ratowanie uszkodzonych dialogów i czysty, emisyjny miks w Fairlight.",
+  "craft.c4t":"Przewaga","craft.c4h":"Montaż wspierany AI","craft.c4p":"AI do transkrypcji, automatycznych cięć, inteligentnego kadrowania, upscalingu i szybkich wersji roboczych.",
+  "craft.c5t":"Historia","craft.c5h":"Montaż i tempo","craft.c5p":"Tempo, rytm i struktura narracji — składanie materiału w montaż, który trzyma uwagę do ostatniej klatki.",
+  "craft.c6t":"Szlif","craft.c6h":"Motion i VFX","craft.c6p":"Napisy, belki, czyszczenie kadru i subtelny compositing w Fusion, który podnosi efekt końcowy, nie odwracając uwagi.",
+  "pipe.eyebrow":"Pipeline","pipe.t1":"Jeden pakiet.","pipe.t2":"Pięć pracowni.",
+  "pipe.sub":"Każdy projekt przechodzi pełny pipeline DaVinci Resolve Studio pod jednym dachem — bez eksportów między programami, bez straty jakości.",
+  "pipe.p1":"Struktura, rytm i tempo — historia rodzi się na osi czasu.",
+  "pipe.p2":"Korekcja i grading: look, który służy historii, dopasowany ujęcie do ujęcia.",
+  "pipe.p3":"Ratowanie dialogów, sound design i miks gotowy do emisji.",
+  "pipe.p4":"Napisy, czyszczenie kadru, compositing i subtelne VFX, które nigdy nie rozpraszają.",
+  "pipe.p5":"Mastery z zarządzaniem kolorem dla kina, telewizji, internetu i social mediów.",
+  "pipe.note1":"Grading, miks i mastering od początku do końca w","pipe.note2":"tym samym zestawie narzędzi, któremu ufają hollywoodzkie studia koloru.",
+  "ba.eyebrow":"Dowód","ba.t1":"Grading zmienia","ba.t2":"wszystko",
+  "ba.sub":"Przeciągnij uchwyt, aby porównać płaski zapis log z finalnym filmowym gradingiem.",
+  "ba.before":"Przed","ba.after":"Po","ba.note":"Przykładowe kadry — prawdziwe porównania przed/po pojawią się z najbliższym showreelem.",
+  "feat.badge":"Wybór montażysty","feat.month":"Lipiec 2026","feat.t1":"The Northern Lights","feat.t2":"Cut",
+  "feat.p":"Pełny montaż dokumentu nakręconego w plenerze — grading pod zimne błękity zorzy, z odrestaurowanym dźwiękiem z planu i stabilizacją wspieraną przez AI. To postprodukcja od A do Z, którą kochamy najbardziej.",
+  "feat.fs1":"Czas trwania","feat.fs2n":"Główny","feat.fs2":"Montażysta i kolorysta","feat.fs3":"Narzędzia","feat.fs4":"Rok","feat.btn":"Obejrzyj cały montaż","feat.badge2":"Wyróżnione","feat.cat":"Montaż dokumentalny","feat.ttl":"The Northern Lights Cut",
+  "work.eyebrow":"Realizacje","work.t1":"Wybrane","work.t2":"reele i montaże",
+  "work.sub":"Przekrój pracowni, w których działamy. Pełne reele są właśnie wgrywane — napisz po prywatny link do pokazu.",
+  "work.tab1":"Wszystko","work.tab2":"Color grading","work.tab3":"Korekcja","work.tab4":"Dźwięk","work.tab5":"Montaż AI",
+  "work.b2":"Przed / Po","work.b3":"Demo","work.b4":"Pokaz","work.b5":"Dokument","work.b6":"Reel",
+  "work.v1c":"Color grading","work.v1t":"Filmowy reel gradingowy","work.v2c":"Korekcja barwna","work.v2t":"Dopasowanie i balans ujęć",
+  "work.v3c":"Rekonstrukcja dźwięku","work.v3t":"Usuwanie szumu i naprawa dialogów","work.v4c":"Montaż wspierany AI","work.v4t":"Workflow AI krok po kroku",
+  "work.v5c":"Forma długa","work.v5t":"Pełny film dokumentalny","work.v6c":"Forma krótka","work.v6t":"Kompilacja social media",
+  "testi.eyebrow":"Głosy klientów","testi.t1":"Zaufali nam","testi.t2":"opowiadacze historii",
+  "testi.q1":"„Grading dał naszemu dokumentowi wygląd, jaki znaliśmy tylko z kina. Nikt nie wierzył, że stoi za tym dwuosobowa ekipa.”","testi.r1":"Reżyser dokumentalista",
+  "testi.q2":"„Uratowali dźwięk z planu, który spisaliśmy zupełnie na straty. Miks wrócił czysty, gotowy do emisji.”","testi.r2":"Producentka",
+  "testi.q3":"„Połowa terminu, jaki podawano nam gdzie indziej — i dwa razy lepszy szlif.”","testi.r3":"Brand manager",
+  "srv.eyebrow":"Oferta","srv.t1":"Jak","srv.t2":"współpracujemy",
+  "srv.sub":"Elastyczne modele — od pojedynczego gradingu po pełną postprodukcję Twojego kanału lub marki.",
+  "srv.s1h":"Pełny montaż i postprodukcja","srv.s1p":"Montaż od A do Z: układanie, tempo, kolor, dźwięk, grafika i finalna dostawa w każdym potrzebnym formacie.",
+  "srv.s2h":"Color grading i korekcja","srv.s2p":"Dopasowanie ujęć, projektowanie looku i filmowy grading skrojony pod nastrój i platformę Twojego projektu.",
+  "srv.s3h":"Rekonstrukcja dźwięku i miks","srv.s3p":"Redukcja szumów, czyszczenie dialogów, wyrównanie poziomów i zbalansowany miks, który brzmi dobrze na każdym urządzeniu.",
+  "srv.s4h":"Workflow przyspieszony przez AI","srv.s4p":"Transkrypcja, automatyczne napisy, inteligentne kadrowanie i szybka realizacja dzięki nowoczesnym narzędziom AI.",
+  "srv.s5h":"Obsługa kanału i abonament","srv.s5p":"Stały montaż dla twórców — regularna cotygodniowa produkcja, miniatury i look, który definiuje Twoją markę.",
+  "ct.eyebrow":"Kontakt","ct.t1":"Rozpocznij","ct.t2":"projekt",
+  "ct.sub":"Masz materiał, wstępny montaż, a może tylko pomysł? Wyślij brief, a odpowiemy w 24 godziny. Bez zobowiązań — po prostu rozmowa o Twoim projekcie.",
+  "ct.fname":"Imię i nazwisko","ct.femail":"E-mail","ct.fmsg":"Brief projektu","ct.phname":"Jan Kowalski","ct.phemail":"jan@studio.pl",
+  "ct.phmsg":"Opowiedz nam o swoim projekcie, terminie i budżecie...","ct.send":"Wyślij wiadomość",
+  "ct.err":"Uzupełnij wszystkie pola i podaj prawidłowy adres e-mail.",
+  "ct.okh":"Wiadomość odebrana!","ct.okp":"Dziękujemy za kontakt — odezwiemy się w ciągu 24 godzin. Stwórzmy coś, co warto oglądać.",
+  "ct.loc":"Polska • Zdalnie na cały świat",
+  "ft.tag":"Historie z surowego materiału — klatka po klatce.","ft.note":"Cała praca gradowana i miksowana w",
+  "ft.copy":"© 2026 VisionCraft AI · Filmowa postprodukcja dla opowiadaczy historii na całym świecie",
+  "md.h":"To miejsce jest zarezerwowane","md.p":"Reel do tego kafelka jest właśnie wgrywany. Napisz do nas, a jeszcze dziś wyślemy Ci prywatny link do pokazu.","md.btn":"Poproś o pokaz"
+}
+};
+
+const META_DESC = {
+  en:"VisionCraft AI — cinematic colour grading, audio restoration and AI-accelerated editing in DaVinci Resolve Studio. EN · FR · DE · PL.",
+  fr:"VisionCraft AI — étalonnage cinématographique, restauration audio et montage assisté par IA dans DaVinci Resolve Studio.",
+  de:"VisionCraft AI — cinematisches Color Grading, Audio-Restaurierung und KI-gestützter Schnitt in DaVinci Resolve Studio.",
+  pl:"VisionCraft AI — filmowy color grading, rekonstrukcja dźwięku i montaż wspierany AI w DaVinci Resolve Studio."
+};
+
+function setLang(lang){
+  if(!I18N[lang]) lang = 'en';
+  const dict = I18N[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if(dict[k] !== undefined) el.textContent = dict[k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.dataset.i18nPh;
+    if(dict[k] !== undefined) el.placeholder = dict[k];
+  });
+  document.documentElement.lang = lang;
+  document.querySelector('meta[name="description"]').setAttribute('content', META_DESC[lang]);
+  document.getElementById('langCode').textContent = lang.toUpperCase();
+  document.querySelectorAll('.lang-menu button, .m-langs button').forEach(b =>
+    b.classList.toggle('active', b.dataset.lang === lang));
+  try{ localStorage.setItem('vc-lang', lang); }catch(e){}
+}
+
+/* Language switcher UI */
+const langBox = document.getElementById('lang');
+document.getElementById('langBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  langBox.classList.toggle('open');
+  document.getElementById('langBtn').setAttribute('aria-expanded', langBox.classList.contains('open'));
+});
+document.addEventListener('click', () => langBox.classList.remove('open'));
+document.querySelectorAll('.lang-menu button, .m-langs button').forEach(b =>
+  b.addEventListener('click', () => { setLang(b.dataset.lang); langBox.classList.remove('open'); }));
+
+/* Initial language: English by default; remembered choice wins */
+let initial = null;
+try{ initial = localStorage.getItem('vc-lang'); }catch(e){}
+setLang(initial || 'en');
+
+/* ============================================================= */
+/*  Preloader                                                     */
+/* ============================================================= */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('done'), 500);
+});
+/* Safety: never trap the visitor if load hangs */
+setTimeout(() => document.getElementById('loader').classList.add('done'), 3500);
+
+/* ============================================================= */
+/*  Starfield                                                     */
+/* ============================================================= */
+(function(){
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, stars = [];
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.min(240, Math.floor(w * h / 9000));
+    stars = Array.from({length: count}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      r: Math.random()*1.3 + 0.2,
+      a: Math.random(),
+      tw: Math.random()*0.02 + 0.004,
+      dir: Math.random() < 0.5 ? 1 : -1,
+      gold: Math.random() < 0.12
+    }));
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const s of stars){
+      s.a += s.tw * s.dir;
+      if(s.a > 1){ s.a = 1; s.dir = -1; } else if(s.a < 0.1){ s.a = 0.1; s.dir = 1; }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = s.gold ? 'rgba(243,205,130,'+s.a+')' : 'rgba(220,230,255,'+s.a+')';
+      ctx.fill();
+    }
+    if(!reduce) requestAnimationFrame(draw);
+  }
+
+  resize(); draw();
+  window.addEventListener('resize', resize);
+})();
+
+/* ---------- Navbar + mobile menu ---------- */
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
+const menu = document.getElementById('mobileMenu');
+document.getElementById('burger').addEventListener('click', () => menu.classList.add('open'));
+document.getElementById('closeMenu').addEventListener('click', () => menu.classList.remove('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Hero parallax nebulas ---------- */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layers = document.querySelectorAll('.nebula');
+  document.addEventListener('mousemove', e => {
+    const cx = (e.clientX / window.innerWidth - .5);
+    const cy = (e.clientY / window.innerHeight - .5);
+    layers.forEach(l => {
+      const d = parseFloat(l.dataset.depth || 10);
+      l.style.transform = 'translate(' + (cx*d) + 'px,' + (cy*d) + 'px)';
+    });
+  }, { passive:true });
+})();
+
+/* ---------- Reveal-on-scroll ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if(e.isIntersecting){
+      e.target.style.transitionDelay = Math.min(i*55, 240) + 'ms';
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Animated counters ---------- */
+const cio = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    cio.unobserve(e.target);
+    const el = e.target, to = parseInt(el.dataset.to, 10);
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent = to; return; }
+    const dur = 1600, t0 = performance.now();
+    (function tick(t){
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if(p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+}, { threshold: 0.6 });
+document.querySelectorAll('.count').forEach(el => cio.observe(el));
+
+/* ---------- Pipeline track lights up ---------- */
+const pipeEl = document.getElementById('pipelineEl');
+new IntersectionObserver((es, obs) => {
+  es.forEach(e => { if(e.isIntersecting){ pipeEl.classList.add('lit'); obs.disconnect(); } });
+}, { threshold: 0.3 }).observe(pipeEl);
+
+/* ---------- Before / After slider ---------- */
+(function(){
+  const ba = document.getElementById('baSlider');
+  let dragging = false;
+  function setPos(clientX){
+    const r = ba.getBoundingClientRect();
+    let p = ((clientX - r.left) / r.width) * 100;
+    p = Math.max(2, Math.min(98, p));
+    ba.style.setProperty('--ba', p + '%');
+    ba.setAttribute('aria-valuenow', Math.round(p));
+  }
+  ba.addEventListener('pointerdown', e => { dragging = true; ba.setPointerCapture(e.pointerId); setPos(e.clientX); });
+  ba.addEventListener('pointermove', e => { if(dragging) setPos(e.clientX); });
+  ba.addEventListener('pointerup',   () => dragging = false);
+  ba.addEventListener('pointercancel',() => dragging = false);
+  ba.addEventListener('keydown', e => {
+    const cur = parseFloat(getComputedStyle(ba).getPropertyValue('--ba')) || 50;
+    if(e.key === 'ArrowLeft'){ ba.style.setProperty('--ba', Math.max(2, cur-4) + '%'); e.preventDefault(); }
+    if(e.key === 'ArrowRight'){ ba.style.setProperty('--ba', Math.min(98, cur+4) + '%'); e.preventDefault(); }
+  });
+})();
+
+/* ---------- Portfolio filter ---------- */
+const tabs = document.querySelectorAll('.tab');
+const tiles = document.querySelectorAll('#reelsGrid .video-ph');
+tabs.forEach(tab => tab.addEventListener('click', () => {
+  tabs.forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  const f = tab.dataset.filter;
+  tiles.forEach(t => t.style.display = (f==='all'||t.dataset.cat===f) ? 'flex' : 'none');
+}));
+
+/* ---------- Reserved-slot modal ---------- */
+const modal = document.getElementById('modal');
+function openModal(){ modal.classList.add('open'); }
+function closeModal(){ modal.classList.remove('open'); }
+document.querySelectorAll('.video-ph').forEach(tile => tile.addEventListener('click', openModal));
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalCta').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+/* ---------- Magnetic buttons (subtle) ---------- */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width/2) * .18;
+      const y = (e.clientY - r.top - r.height/2) * .3;
+      btn.style.transform = 'translate(' + x + 'px,' + (y-3) + 'px)';
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+})();
+
+/* ---------- Contact form ---------- */
+const formCard = document.getElementById('formCard');
+formCard.addEventListener('submit', e => {
+  e.preventDefault();
+  const err = document.getElementById('formErr');
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const msg = document.getElementById('msg').value.trim();
+  if(!name || !email || !msg || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    err.classList.add('show'); return;
+  }
+  err.classList.remove('show');
+  const action = formCard.getAttribute('action');
+  const showSuccess = () => {
+    formCard.style.display = 'none';
+    document.getElementById('success').classList.add('show');
+  };
+  if(action.includes('YOUR_FORM_ID')){
+    /* Formspree not connected yet — fall back to a pre-filled email so no lead is ever lost */
+    window.location.href = 'mailto:visioncraftaiworks@gmail.com'
+      + '?subject=' + encodeURIComponent('Project brief — ' + name)
+      + '&body=' + encodeURIComponent(msg + '\n\n— ' + name + ' (' + email + ')');
+    showSuccess();
+  } else {
+    fetch(action, {
+      method:'POST',
+      headers:{ 'Accept':'application/json' },
+      body: new FormData(formCard)
+    }).then(r => { if(r.ok) showSuccess(); else err.classList.add('show'); })
+      .catch(() => err.classList.add('show'));
+  }
+});
+</script>
+</body>
+</html>
